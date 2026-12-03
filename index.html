@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>LOGICA LAUNCHER｜自分専用ゲームランチャー</title>
+
+<!-- iPhone PWA（ホーム画面に追加）対応 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ロジカランチャー">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#090d16">
+
+<!-- アイコン（logica-launcher-icon-1024x1024.png を静的指定してiPhone PWAに確実反映） -->
+<link id="appFavicon" rel="icon" type="image/png" href="logica-launcher-icon-1024x1024.png">
+<link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="logica-launcher-icon-1024x1024.png">
+<link id="appleTouchIconPre" rel="apple-touch-icon-precomposed" href="logica-launcher-icon-1024x1024.png">
+
+<style>
+  :root {
+    --bg-deep: #090d16;
+    --bg-navy: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.72);
+    --card-border: rgba(255, 255, 255, 0.12);
+    --text-main: #f8fafc;
+    --text-sub: #94a3b8;
+    --accent-cyan: #38bdf8;
+    --accent-purple: #a855f7;
+    --accent-gold: #facc15;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "BIZ UDPGothic", "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+      radial-gradient(circle at 85% 18%, rgba(168, 85, 247, 0.16) 0%, transparent 44%),
+      radial-gradient(circle at 78% 82%, rgba(250, 204, 21, 0.10) 0%, transparent 45%),
+      linear-gradient(180deg, #090d16 0%, #0f172a 60%, #090d16 100%);
+    padding-top: calc(16px + env(safe-area-inset-top));
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    padding-left: calc(16px + env(safe-area-inset-left));
+    padding-right: calc(16px + env(safe-area-inset-right));
+  }
+
+  .app-shell {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ヘッダー */
+  .launcher-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    border-radius: 22px;
+    padding: 14px 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    flex-wrap: wrap;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    object-fit: cover;
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.28);
+    flex-shrink: 0;
+    background: #1e1b4b;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+
+  .brand-sub {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    font-weight: 700;
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill-btn {
+    appearance: none;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(56, 189, 248, 0.12);
+    color: #e0f2fe;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 7px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .pill-btn:active {
+    transform: scale(0.96);
+  }
+
+  .pill-btn.env-web {
+    border-color: rgba(168, 85, 247, 0.4);
+    background: rgba(168, 85, 247, 0.16);
+    color: #f3e8ff;
+  }
+
+  /* 棚セクション */
+  .shelf-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .shelf-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 0 4px;
+  }
+
+  .shelf-title {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .shelf-count {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* ゲームグリッド */
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  @media (min-width: 680px) {
+    .games-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  /* ゲームカード */
+  .game-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 14px;
+    text-decoration: none;
+    color: var(--text-main);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    min-height: 142px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+  }
+
+  .game-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
+  }
+
+  .game-card:active {
+    transform: scale(0.97);
+  }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .game-emblem {
+    position: relative;
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.28);
+  }
+
+  .game-emblem img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .lock-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.62);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+
+  .card-badge {
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .game-name {
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+
+  .game-desc {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    margin-top: 2px;
+  }
+
+  /* 鍵付き（制作途中）カード */
+  .game-card.is-locked {
+    background: rgba(15, 23, 42, 0.68);
+    border-style: dashed;
+    border-color: rgba(250, 204, 21, 0.32);
+    cursor: not-allowed;
+  }
+
+  .game-card.is-locked:hover {
+    transform: none;
+    border-color: rgba(250, 204, 21, 0.45);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .game-card.is-locked .game-emblem {
+    filter: grayscale(0.45) brightness(0.8);
+  }
+
+  .game-card.is-locked .game-name,
+  .game-card.is-locked .game-desc {
+    opacity: 0.72;
+  }
+
+  .card-badge.locked-badge {
+    background: rgba(250, 204, 21, 0.14);
+    color: #fde047;
+    border-color: rgba(250, 204, 21, 0.35);
+  }
+
+  .card-foot.locked-foot {
+    color: #fbbf24;
+  }
+
+  /* Coming Soon 空き枠カード */
+  .coming-soon-card {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 6px;
+    padding: 26px 18px;
+    border-radius: 20px;
+    border: 2px dashed rgba(148, 163, 184, 0.28);
+    background: rgba(15, 23, 42, 0.45);
+    color: var(--text-sub);
+  }
+
+  .coming-soon-icon {
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+
+  .coming-soon-title {
+    font-size: 0.94rem;
+    font-weight: 900;
+    color: #e2e8f0;
+  }
+
+  .coming-soon-desc {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  /* PWAガイドパネル */
+  .pwa-guide {
+    display: none;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    border-radius: 18px;
+    padding: 14px 16px;
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    line-height: 1.6;
+  }
+
+  .pwa-guide.open {
+    display: block;
+  }
+
+  .pwa-guide strong {
+    color: #ffffff;
+  }
+
+  /* トースト通知 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(20px);
+    background: rgba(15, 23, 42, 0.95);
+    color: #fef08a;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 999;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* フッター */
+  .launcher-footer {
+    text-align: center;
+    font-size: 0.72rem;
+    color: #64748b;
+    font-weight: 700;
+    padding-top: 6px;
+  }
+
+  #iconRenderCanvas {
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ヘッダー -->
+  <header class="launcher-header">
+    <div class="brand-area">
+      <img id="brandIconImg" class="brand-icon" src="logica-launcher-icon-1024x1024.png" alt="ロジカ・ランチャー アイコン">
+      <div class="brand-text">
+        <h1 class="brand-title">LOGICA LAUNCHER</h1>
+        <p class="brand-sub">自分専用ゲームランチャー</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="envToggleBtn" class="pill-btn" onclick="toggleEnvMode()" title="ローカル版とWeb公開版の起動先を切り替えます">
+        <span id="envIcon">💻</span>
+        <span id="envLabel">ローカル起動</span>
+      </button>
+      <button type="button" id="reloadBtn" class="pill-btn" onclick="reloadLauncher()" title="ランチャーを最新状態に再読み込みします">
+        <span>🔄</span>
+        <span>再読み込み</span>
+      </button>
+      <button type="button" class="pill-btn" onclick="togglePwaGuide()">
+        <span>📱</span>
+        <span>ホーム追加</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- iPhone ホーム画面追加ガイド -->
+  <section id="pwaGuide" class="pwa-guide" aria-label="iPhoneホーム画面への追加方法">
+    <strong>📱 iPhoneのホーム画面に追加する方法：</strong><br>
+    1. Safariでこのページを開く（GitHub Pages等の公開URL推奨）<br>
+    2. 画面下（または右上）の <strong>共有ボタン（□に↑）</strong> をタップ<br>
+    3. <strong>「ホーム画面に追加」</strong> を選んで追加すると、このアイコンで全画面アプリとして起動できます！
+  </section>
+
+  <!-- 棚1: ロジカシリーズ -->
+  <section class="shelf-section" aria-labelledby="shelfLogicaTitle">
+    <div class="shelf-head">
+      <h2 id="shelfLogicaTitle" class="shelf-title">🧪 ロジカシリーズ</h2>
+      <span id="logicaCount" class="shelf-count">0本</span>
+    </div>
+    <div id="logicaGrid" class="games-grid"></div>
+  </section>
+
+  <!-- 棚2: 別作品・新作 -->
+  <section class="shelf-section" aria-labelledby="shelfNewTitle">
+    <div class="shelf-head">
+      <h2 id="shelfNewTitle" class="shelf-title">✨ 別作品・新作</h2>
+      <span id="newCount" class="shelf-count">0本</span>
+    </div>
+    <div id="newGrid" class="games-grid"></div>
+  </section>
+
+  <footer class="launcher-footer">
+    LOGICA LAUNCHER · タップで別タブ起動
+  </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<canvas id="iconRenderCanvas" width="1024" height="1024"></canvas>
+
+<script>
+  /* ============================================================================
+     1. ゲーム定義データ（ここに追加するだけでカードが自動で並びます）
+  ============================================================================ */
+  const LOGICA_GAMES = [
+    {
+      id: 'bio',
+      name: 'バイオ・ロジカ',
+      emoji: '🧬',
+      genre: '育成×クイズ',
+      desc: '微生物育成 × 大学・高校入試クイズバトル',
+      gradient: 'linear-gradient(135deg, #0284c7, #059669)',
+      localUrl: '../バイオ・ロジカ/大事/index.html',
+      webUrl: 'https://bio-labo.github.io/biologica/index.html',
+      locked: false
+    },
+    {
+      id: 'lab',
+      name: 'ラボ・ロジカ',
+      emoji: '🔬',
+      genre: '理科実験',
+      desc: '60fps高校理科シミュレーター × 全69実験',
+      gradient: 'linear-gradient(135deg, #2563eb, #7c3aed)',
+      localUrl: '../ラボ・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/lab-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'battle',
+      name: 'バトル・ロジカ',
+      emoji: '⚔️',
+      genre: '戦略TD',
+      desc: '細胞軍団出撃 × 属性特効ラインディフェンス',
+      gradient: 'linear-gradient(135deg, #dc2626, #f59e0b)',
+      localUrl: '../バトル・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/battle-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'casino',
+      name: 'カジノ・ロジカ',
+      emoji: '🎰',
+      genre: 'カジノ',
+      desc: '総合テーブル＆ダイスカジノゲーム',
+      gradient: 'linear-gradient(135deg, #b45309, #eab308)',
+      localUrl: '../カジノ・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/casino-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'academi',
+      name: 'アカデミ・ロジカ',
+      emoji: '🎓',
+      genre: '大学学問',
+      desc: '日常あるある × 大学学問体験ゲーム',
+      gradient: 'linear-gradient(135deg, #1d4ed8, #0ea5e9)',
+      localUrl: '../アカデミ・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/academi-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'histo',
+      name: 'ヒスト・ロジカ',
+      emoji: '📜',
+      genre: '歴史バトル',
+      desc: '文系偉人育成 × 早押し戦略クイズバトル',
+      gradient: 'linear-gradient(135deg, #9a3412, #f59e0b)',
+      localUrl: '../ヒスト・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/histo-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'life',
+      name: 'ライフ・ロジカ',
+      emoji: '💡',
+      genre: '生活の知恵',
+      desc: '日常の豆知識 × 生活の知恵ストックゲーム',
+      gradient: 'linear-gradient(135deg, #047857, #10b981)',
+      localUrl: '../ライフ・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/life-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'party',
+      name: 'パーティ・ロジカ',
+      emoji: '🎉',
+      genre: '心理・対戦',
+      desc: 'みんなで遊べる総合パーティー＆心理戦',
+      gradient: 'linear-gradient(135deg, #6d28d9, #06b6d4)',
+      localUrl: '../パーティ・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/party-logica/index.html',
+      locked: false
+    },
+    {
+      id: 'create',
+      name: 'クリエイト・ロジカ',
+      emoji: '🛠️',
+      genre: '制作途中',
+      desc: '現在制作途中のためロック中',
+      gradient: 'linear-gradient(135deg, #334155, #475569)',
+      localUrl: '../クリエイト・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/create-logica/index.html',
+      locked: true,
+      lockReason: '🔒 制作途中のためまだ開けません'
+    }
+  ];
+
+  // ✨ 別作品・新作はここに追加していく（例はコメント参照）
+  const NEW_GAMES = [
+    /*
+    {
+      id: 'sample-new',
+      name: '新作タイトル',
+      emoji: '🚀',
+      genre: '新作',
+      desc: 'ここに説明文を入れる',
+      gradient: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+      localUrl: '../新作フォルダ/index.html',
+      webUrl: 'https://bio-labo.github.io/sample-new/index.html',
+      locked: false
+    }
+    */
+  ];
+
+  /* ============================================================================
+     2. 環境判定 & レンダリング
+  ============================================================================ */
+  const isDefaultLocal = (
+    window.location.protocol === 'file:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1'
+  );
+  let useLocalUrl = isDefaultLocal;
+  let toastTimer = null;
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2200);
+  }
+
+  function updateEnvButton() {
+    const btn = document.getElementById('envToggleBtn');
+    const icon = document.getElementById('envIcon');
+    const label = document.getElementById('envLabel');
+    if (!btn || !icon || !label) return;
+    if (useLocalUrl) {
+      btn.classList.remove('env-web');
+      icon.textContent = '💻';
+      label.textContent = 'ローカル起動';
+    } else {
+      btn.classList.add('env-web');
+      icon.textContent = '🌐';
+      label.textContent = 'Web版起動';
+    }
+  }
+
+  function toggleEnvMode() {
+    useLocalUrl = !useLocalUrl;
+    updateEnvButton();
+    renderAllShelves();
+    showToast(useLocalUrl ? '💻 ローカルファイルを開くモードに切替' : '🌐 Web公開版URLを開くモードに切替');
+  }
+
+  function togglePwaGuide() {
+    const guide = document.getElementById('pwaGuide');
+    if (guide) guide.classList.toggle('open');
+  }
+
+  function reloadLauncher() {
+    showToast('🔄 最新状態を再読み込みしています…');
+    setTimeout(() => {
+      window.location.reload();
+    }, 180);
+  }
+
+  function createGameCard(game) {
+    const isLocked = Boolean(game.locked);
+    const el = document.createElement(isLocked ? 'button' : 'a');
+    el.className = 'game-card' + (isLocked ? ' is-locked' : '');
+
+    if (isLocked) {
+      el.type = 'button';
+      el.setAttribute('aria-disabled', 'true');
+      el.addEventListener('click', () => {
+        showToast(game.lockReason || '🔒 制作途中のため開けません');
+      });
+    } else {
+      el.href = useLocalUrl ? game.localUrl : game.webUrl;
+      el.target = '_blank';
+      el.rel = 'noopener noreferrer';
+    }
+
+    const top = document.createElement('div');
+    top.className = 'card-top';
+
+    const emblem = document.createElement('div');
+    emblem.className = 'game-emblem';
+    emblem.style.background = game.gradient;
+
+    const iconSrc = getOfficialGameIconUrl(game.id);
+    if (iconSrc) {
+      const img = document.createElement('img');
+      img.src = iconSrc;
+      img.alt = game.name + ' アイコン';
+      emblem.appendChild(img);
+    } else {
+      emblem.textContent = game.emoji;
+    }
+
+    if (isLocked) {
+      const lockOverlay = document.createElement('div');
+      lockOverlay.className = 'lock-overlay';
+      lockOverlay.textContent = '🔒';
+      emblem.appendChild(lockOverlay);
+    }
+
+    const badge = document.createElement('span');
+    badge.className = 'card-badge' + (isLocked ? ' locked-badge' : '');
+    badge.textContent = isLocked ? '🔒 制作途中' : game.genre;
+
+    top.appendChild(emblem);
+    top.appendChild(badge);
+
+    const body = document.createElement('div');
+    body.className = 'card-body';
+
+    const name = document.createElement('div');
+    name.className = 'game-name';
+    name.textContent = game.name;
+
+    const desc = document.createElement('div');
+    desc.className = 'game-desc';
+    desc.textContent = game.desc;
+
+    body.appendChild(name);
+    body.appendChild(desc);
+
+    const foot = document.createElement('div');
+    foot.className = 'card-foot' + (isLocked ? ' locked-foot' : '');
+    const footLeft = document.createElement('span');
+    footLeft.textContent = isLocked ? 'ロック中' : 'プレイする';
+    const footRight = document.createElement('span');
+    footRight.textContent = isLocked ? '🔒' : '↗';
+    foot.appendChild(footLeft);
+    foot.appendChild(footRight);
+
+    el.appendChild(top);
+    el.appendChild(body);
+    el.appendChild(foot);
+    return el;
+  }
+
+  function createComingSoonCard() {
+    const box = document.createElement('div');
+    box.className = 'coming-soon-card';
+
+    const icon = document.createElement('div');
+    icon.className = 'coming-soon-icon';
+    icon.textContent = '✨';
+
+    const title = document.createElement('div');
+    title.className = 'coming-soon-title';
+    title.textContent = 'まだないよ / Coming Soon…';
+
+    const desc = document.createElement('div');
+    desc.className = 'coming-soon-desc';
+    desc.textContent = '新しい別作品・新作ができたら、この棚にどんどん追加されます！';
+
+    box.appendChild(icon);
+    box.appendChild(title);
+    box.appendChild(desc);
+    return box;
+  }
+
+  function renderShelf(gridId, countId, list, showEmptySlot) {
+    const grid = document.getElementById(gridId);
+    const count = document.getElementById(countId);
+    if (!grid || !count) return;
+
+    grid.textContent = '';
+    count.textContent = list.length + '本';
+
+    if (list.length === 0 && showEmptySlot) {
+      grid.appendChild(createComingSoonCard());
+      return;
+    }
+
+    list.forEach((game) => {
+      grid.appendChild(createGameCard(game));
+    });
+  }
+
+  function renderAllShelves() {
+    renderShelf('logicaGrid', 'logicaCount', LOGICA_GAMES, false);
+    renderShelf('newGrid', 'newCount', NEW_GAMES, true);
+  }
+
+  /* ============================================================================
+     3. 各ゲーム公式アイコン生成（ロジカ・ポータル完全準拠）
+  ============================================================================ */
+  function clipRoundedIcon(ctx, W, H, R) {
+    ctx.beginPath();
+    ctx.moveTo(R, 0);
+    ctx.lineTo(W - R, 0);
+    ctx.quadraticCurveTo(W, 0, W, R);
+    ctx.lineTo(W, H - R);
+    ctx.quadraticCurveTo(W, H, W - R, H);
+    ctx.lineTo(R, H);
+    ctx.quadraticCurveTo(0, H, 0, H - R);
+    ctx.lineTo(0, R);
+    ctx.quadraticCurveTo(0, 0, R, 0);
+    ctx.closePath();
+    ctx.clip();
+  }
+
+  function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
+    let rot = Math.PI / 2 * 3;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.lineTo(cx, cy - outerR);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function createBioIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#0284c7');
+    bgGrad.addColorStop(0.35, '#0ea5e9');
+    bgGrad.addColorStop(0.70, '#0d9488');
+    bgGrad.addColorStop(1.0, '#059669');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.18)');
+    glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad;
+    ctx.fillRect(0, 0, W, H * 0.45);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '580px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+    ctx.shadowColor = 'rgba(4, 47, 46, 0.45)';
+    ctx.shadowBlur = 28;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 16;
+    ctx.fillText('🧬', W / 2, H / 2 + 24);
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createLabIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#06b6d4'); bgGrad.addColorStop(0.45, '#2563eb'); bgGrad.addColorStop(1.0, '#7c3aed');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(W * 0.5, H * 0.54, 40, W * 0.5, H * 0.54, 420);
+    aura.addColorStop(0.0, 'rgba(52, 211, 153, 0.35)'); aura.addColorStop(0.5, 'rgba(56, 189, 248, 0.15)'); aura.addColorStop(1.0, 'rgba(124, 58, 237, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.22)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    ctx.save();
+    ctx.translate(W / 2 + 8, H / 2 + 12);
+    ctx.rotate(24 * Math.PI / 180);
+    const tubeW = 192, tubeH = 560, tubeR = tubeW / 2, topY = -270, botY = topY + tubeH;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.55)'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 24;
+    ctx.beginPath(); ctx.moveTo(-tubeW / 2, topY + 20); ctx.lineTo(-tubeW / 2, botY - tubeR);
+    ctx.arc(0, botY - tubeR, tubeR, Math.PI, 0, true); ctx.lineTo(tubeW / 2, topY + 20); ctx.closePath();
+    const glassGrad = ctx.createLinearGradient(-tubeW / 2, 0, tubeW / 2, 0);
+    glassGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.26)'); glassGrad.addColorStop(0.3, 'rgba(255, 255, 255, 0.08)');
+    glassGrad.addColorStop(0.75, 'rgba(255, 255, 255, 0.12)'); glassGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.30)');
+    ctx.fillStyle = glassGrad; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    const pad = 14, innerW = tubeW - pad * 2, innerR = innerW / 2;
+    ctx.beginPath(); ctx.moveTo(-innerW / 2, topY + 20); ctx.lineTo(-innerW / 2, botY - tubeR);
+    ctx.arc(0, botY - tubeR, innerR, Math.PI, 0, true); ctx.lineTo(innerW / 2, topY + 20); ctx.closePath(); ctx.clip();
+    const liqTopY = -30;
+    const liqGrad = ctx.createLinearGradient(0, liqTopY, 0, botY);
+    liqGrad.addColorStop(0.0, '#6ee7b7'); liqGrad.addColorStop(0.35, '#10b981'); liqGrad.addColorStop(0.75, '#06b6d4'); liqGrad.addColorStop(1.0, '#0284c7');
+    ctx.fillStyle = liqGrad; ctx.fillRect(-innerW / 2 - 4, liqTopY, innerW + 8, botY - liqTopY + 10);
+    ctx.beginPath(); ctx.ellipse(0, liqTopY, innerW / 2, 18, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(209, 250, 229, 0.85)'; ctx.fill();
+    [{ x: -24, y: 185, r: 16, a: 0.7 }, { x: 28, y: 130, r: 22, a: 0.65 }, { x: -10, y: 65, r: 13, a: 0.75 }, { x: 20, y: 18, r: 10, a: 0.8 }, { x: -34, y: 110, r: 9, a: 0.6 }].forEach(b => {
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 255, 255, ${b.a})`; ctx.fill();
+    });
+    ctx.beginPath(); ctx.arc(-14, -90, 11, 0, Math.PI * 2); ctx.fillStyle = 'rgba(167, 243, 208, 0.75)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(18, -145, 7, 0, Math.PI * 2); ctx.fillStyle = 'rgba(167, 243, 208, 0.65)'; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(-tubeW / 2, topY + 20); ctx.lineTo(-tubeW / 2, botY - tubeR);
+    ctx.arc(0, botY - tubeR, tubeR, Math.PI, 0, true); ctx.lineTo(tubeW / 2, topY + 20);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 16; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-tubeW / 2 + 28, topY + 46); ctx.lineTo(-tubeW / 2 + 28, botY - tubeR - 10);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    [-160, -100, -40, 20, 80, 140].forEach((my, idx) => {
+      const len = idx % 2 === 0 ? 44 : 26;
+      ctx.beginPath(); ctx.moveTo(tubeW / 2 - 22 - len, my); ctx.lineTo(tubeW / 2 - 22, my); ctx.stroke();
+    });
+    const rimGrad = ctx.createLinearGradient(-120, 0, 120, 0);
+    rimGrad.addColorStop(0.0, '#e2e8f0'); rimGrad.addColorStop(0.35, '#ffffff'); rimGrad.addColorStop(0.75, '#cbd5e1'); rimGrad.addColorStop(1.0, '#ffffff');
+    ctx.beginPath(); ctx.roundRect(-124, topY - 12, 248, 42, 21);
+    ctx.fillStyle = rimGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.restore();
+    drawSparkle(ctx, 250, 290, 28, 'rgba(255, 255, 255, 0.85)');
+    drawSparkle(ctx, 770, 250, 22, 'rgba(167, 243, 208, 0.9)');
+    drawSparkle(ctx, 760, 740, 30, 'rgba(255, 255, 255, 0.8)');
+    drawSparkle(ctx, 270, 720, 18, 'rgba(125, 211, 252, 0.85)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createBattleIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function drawShieldPath(cx, topY, halfW, totalH) {
+      const midY = topY + totalH * 0.48, botY = topY + totalH;
+      ctx.beginPath(); ctx.moveTo(cx, topY);
+      ctx.quadraticCurveTo(cx + halfW * 0.55, topY + 28, cx + halfW, topY + 62);
+      ctx.lineTo(cx + halfW, midY);
+      ctx.bezierCurveTo(cx + halfW, midY + 150, cx + halfW * 0.55, botY - 60, cx, botY);
+      ctx.bezierCurveTo(cx - halfW * 0.55, botY - 60, cx - halfW, midY + 150, cx - halfW, midY);
+      ctx.lineTo(cx - halfW, topY + 62);
+      ctx.quadraticCurveTo(cx - halfW * 0.55, topY + 28, cx, topY);
+      ctx.closePath();
+    }
+    function drawSword(angleDeg) {
+      ctx.save(); ctx.translate(512, 534); ctx.rotate(angleDeg * Math.PI / 180);
+      ctx.save();
+      ctx.shadowColor = 'rgba(20, 5, 5, 0.65)'; ctx.shadowBlur = 28; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 18;
+      ctx.beginPath(); ctx.moveTo(0, -370); ctx.lineTo(38, -280); ctx.lineTo(30, 118); ctx.lineTo(-30, 118); ctx.lineTo(-38, -280); ctx.closePath();
+      ctx.fillStyle = '#e2e8f0'; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(0, -370); ctx.lineTo(0, 118); ctx.lineTo(-30, 118); ctx.lineTo(-38, -280); ctx.closePath();
+      const bladeLeft = ctx.createLinearGradient(-38, -370, 0, 118);
+      bladeLeft.addColorStop(0.0, '#ffffff'); bladeLeft.addColorStop(0.5, '#f1f5f9'); bladeLeft.addColorStop(1.0, '#cbd5e1');
+      ctx.fillStyle = bladeLeft; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -370); ctx.lineTo(38, -280); ctx.lineTo(30, 118); ctx.lineTo(0, 118); ctx.closePath();
+      const bladeRight = ctx.createLinearGradient(0, -370, 38, 118);
+      bladeRight.addColorStop(0.0, '#cbd5e1'); bladeRight.addColorStop(0.5, '#94a3b8'); bladeRight.addColorStop(1.0, '#64748b');
+      ctx.fillStyle = bladeRight; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(0, -330); ctx.lineTo(0, 100);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 8;
+      const guardGrad = ctx.createLinearGradient(-112, 108, 112, 152);
+      guardGrad.addColorStop(0.0, '#b45309'); guardGrad.addColorStop(0.25, '#fde047'); guardGrad.addColorStop(0.5, '#f59e0b');
+      guardGrad.addColorStop(0.75, '#fef08a'); guardGrad.addColorStop(1.0, '#92400e');
+      ctx.beginPath(); ctx.moveTo(-114, 118); ctx.quadraticCurveTo(0, 96, 114, 118);
+      ctx.quadraticCurveTo(126, 134, 110, 148); ctx.quadraticCurveTo(0, 136, -110, 148);
+      ctx.quadraticCurveTo(-126, 134, -114, 118); ctx.closePath();
+      ctx.fillStyle = guardGrad; ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+      const gripGrad = ctx.createLinearGradient(-22, 0, 22, 0);
+      gripGrad.addColorStop(0.0, '#271206'); gripGrad.addColorStop(0.4, '#5c2b0e'); gripGrad.addColorStop(1.0, '#1c0b03');
+      ctx.beginPath(); ctx.roundRect(-20, 144, 40, 114, 8); ctx.fillStyle = gripGrad; ctx.fill();
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)'; ctx.lineWidth = 5;
+      [168, 194, 220].forEach(gy => { ctx.beginPath(); ctx.moveTo(-18, gy); ctx.lineTo(18, gy + 8); ctx.stroke(); });
+      const pommelGrad = ctx.createRadialGradient(-6, 272, 4, 0, 278, 34);
+      pommelGrad.addColorStop(0.0, '#fef08a'); pommelGrad.addColorStop(0.55, '#f59e0b'); pommelGrad.addColorStop(1.0, '#92400e');
+      ctx.beginPath(); ctx.arc(0, 278, 32, 0, Math.PI * 2); ctx.fillStyle = pommelGrad; ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#7f1d1d'); bgGrad.addColorStop(0.45, '#dc2626'); bgGrad.addColorStop(1.0, '#f97316');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 460);
+    aura.addColorStop(0.0, 'rgba(253, 224, 71, 0.24)'); aura.addColorStop(0.55, 'rgba(249, 115, 22, 0.14)'); aura.addColorStop(1.0, 'rgba(127, 29, 29, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    drawShieldPath(W / 2, 165, 265, 690);
+    const shieldGrad = ctx.createLinearGradient(250, 165, 774, 855);
+    shieldGrad.addColorStop(0.0, '#ffffff'); shieldGrad.addColorStop(0.5, '#cbd5e1'); shieldGrad.addColorStop(1.0, '#475569');
+    ctx.fillStyle = shieldGrad; ctx.fill();
+    ctx.globalAlpha = 0.42; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 18; ctx.stroke();
+    ctx.globalAlpha = 0.22;
+    ctx.beginPath(); ctx.moveTo(W / 2, 195); ctx.lineTo(W / 2, 825);
+    ctx.moveTo(275, 455); ctx.lineTo(749, 455);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 12; ctx.stroke();
+    ctx.restore();
+    drawSword(-42); drawSword(42);
+    ctx.save(); ctx.translate(512, 465);
+    const spark = ctx.createRadialGradient(0, 0, 2, 0, 0, 68);
+    spark.addColorStop(0.0, 'rgba(255, 255, 255, 0.85)'); spark.addColorStop(0.4, 'rgba(253, 224, 71, 0.45)'); spark.addColorStop(1.0, 'rgba(253, 224, 71, 0.0)');
+    ctx.fillStyle = spark; ctx.beginPath(); ctx.arc(0, 0, 68, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createCasinoIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function drawRoundedPoly(pts, radius) {
+      ctx.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const p0 = pts[(i - 1 + pts.length) % pts.length], p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+        const v1x = p0.x - p1.x, v1y = p0.y - p1.y, len1 = Math.hypot(v1x, v1y);
+        const v2x = p2.x - p1.x, v2y = p2.y - p1.y, len2 = Math.hypot(v2x, v2y);
+        const r = Math.min(radius, len1 * 0.4, len2 * 0.4);
+        const sx = p1.x + (v1x / len1) * r, sy = p1.y + (v1y / len1) * r;
+        const ex = p1.x + (v2x / len2) * r, ey = p1.y + (v2y / len2) * r;
+        if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        ctx.quadraticCurveTo(p1.x, p1.y, ex, ey);
+      }
+      ctx.closePath();
+    }
+    function drawIsoPip(origin, axisU, axisV, u, v, radius, color, innerShadow) {
+      const px = origin.x + u * axisU.x + v * axisV.x, py = origin.y + u * axisU.y + v * axisV.y;
+      ctx.save(); ctx.translate(px, py);
+      ctx.transform(axisU.x / 100, axisU.y / 100, axisV.x / 100, axisV.y / 100, 0, 0);
+      const r = radius * 100;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+      if (innerShadow) {
+        ctx.beginPath(); ctx.arc(0, 0, r * 0.88, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)'; ctx.lineWidth = r * 0.14; ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#4c1d95'); bgGrad.addColorStop(0.5, '#881337'); bgGrad.addColorStop(1.0, '#b45309');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(W / 2, H * 0.52, 40, W / 2, H * 0.52, 460);
+    aura.addColorStop(0.0, 'rgba(253, 224, 71, 0.35)'); aura.addColorStop(0.55, 'rgba(234, 179, 8, 0.14)'); aura.addColorStop(1.0, 'rgba(76, 29, 149, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    const cx = 512, cy = 528, S = 285, cos30 = Math.cos(Math.PI / 6), sin30 = Math.sin(Math.PI / 6);
+    const C = { x: cx, y: cy }, T = { x: cx, y: cy - S };
+    const TR = { x: cx + S * cos30, y: cy - S * sin30 }, BR = { x: cx + S * cos30, y: cy + S * sin30 };
+    const B = { x: cx, y: cy + S }, BL = { x: cx - S * cos30, y: cy + S * sin30 }, TL = { x: cx - S * cos30, y: cy - S * sin30 };
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 5, 20, 0.65)'; ctx.shadowBlur = 42; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 28;
+    drawRoundedPoly([T, TR, BR, B, BL, TL], 38); ctx.fillStyle = '#e2e8f0'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    drawRoundedPoly([T, TR, BR, B, BL, TL], 38); ctx.clip();
+    const topGrad = ctx.createLinearGradient(TL.x, T.y, TR.x, C.y);
+    topGrad.addColorStop(0.0, '#ffffff'); topGrad.addColorStop(1.0, '#f1f5f9');
+    ctx.beginPath(); ctx.moveTo(T.x, T.y); ctx.lineTo(TR.x, TR.y); ctx.lineTo(C.x, C.y); ctx.lineTo(TL.x, TL.y); ctx.closePath();
+    ctx.fillStyle = topGrad; ctx.fill();
+    const leftGrad = ctx.createLinearGradient(TL.x, TL.y, C.x, B.y);
+    leftGrad.addColorStop(0.0, '#e2e8f0'); leftGrad.addColorStop(1.0, '#cbd5e1');
+    ctx.beginPath(); ctx.moveTo(TL.x, TL.y); ctx.lineTo(C.x, C.y); ctx.lineTo(B.x, B.y); ctx.lineTo(BL.x, BL.y); ctx.closePath();
+    ctx.fillStyle = leftGrad; ctx.fill();
+    const rightGrad = ctx.createLinearGradient(C.x, C.y, BR.x, BR.y);
+    rightGrad.addColorStop(0.0, '#cbd5e1'); rightGrad.addColorStop(1.0, '#94a3b8');
+    ctx.beginPath(); ctx.moveTo(C.x, C.y); ctx.lineTo(TR.x, TR.y); ctx.lineTo(BR.x, BR.y); ctx.lineTo(B.x, B.y); ctx.closePath();
+    ctx.fillStyle = rightGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(TL.x, TL.y); ctx.lineTo(C.x, C.y); ctx.lineTo(TR.x, TR.y); ctx.moveTo(C.x, C.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    const topOrigin = { x: (T.x + C.x) / 2, y: (T.y + C.y) / 2 };
+    const topU = { x: (TR.x - T.x) * 0.5, y: (TR.y - T.y) * 0.5 };
+    const topV = { x: (TL.x - T.x) * 0.5, y: (TL.y - T.y) * 0.5 };
+    drawIsoPip(topOrigin, topU, topV, 0, 0, 0.42, '#dc2626', true);
+    const leftOrigin = { x: (TL.x + B.x) / 2, y: (TL.y + B.y) / 2 };
+    const leftU = { x: (C.x - TL.x) * 0.5, y: (C.y - TL.y) * 0.5 };
+    const leftV = { x: (BL.x - TL.x) * 0.5, y: (BL.y - TL.y) * 0.5 };
+    drawIsoPip(leftOrigin, leftU, leftV, -0.5, -0.5, 0.21, '#1e293b', true);
+    drawIsoPip(leftOrigin, leftU, leftV, 0.0, 0.0, 0.21, '#1e293b', true);
+    drawIsoPip(leftOrigin, leftU, leftV, 0.5, 0.5, 0.21, '#1e293b', true);
+    const rightOrigin = { x: (C.x + BR.x) / 2, y: (C.y + BR.y) / 2 };
+    const rightU = { x: (TR.x - C.x) * 0.5, y: (TR.y - C.y) * 0.5 };
+    const rightV = { x: (B.x - C.x) * 0.5, y: (B.y - C.y) * 0.5 };
+    [[-0.5,-0.5],[0.5,-0.5],[0,0],[-0.5,0.5],[0.5,0.5]].forEach(([u, v]) => drawIsoPip(rightOrigin, rightU, rightV, u, v, 0.20, '#1e293b', true));
+    ctx.restore();
+    drawRoundedPoly([T, TR, BR, B, BL, TL], 38);
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)'; ctx.lineWidth = 6; ctx.stroke();
+    drawSparkle(ctx, 225, 255, 30, 'rgba(253, 224, 71, 0.9)');
+    drawSparkle(ctx, 790, 235, 22, 'rgba(255, 255, 255, 0.85)');
+    drawSparkle(ctx, 795, 765, 28, 'rgba(253, 224, 71, 0.85)');
+    drawSparkle(ctx, 230, 745, 20, 'rgba(254, 240, 138, 0.75)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createAcademiIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#1e3a8a'); bgGrad.addColorStop(0.5, '#2563eb'); bgGrad.addColorStop(1.0, '#0ea5e9');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura1 = ctx.createRadialGradient(260, 320, 20, 260, 320, 360);
+    aura1.addColorStop(0.0, 'rgba(139, 92, 246, 0.34)'); aura1.addColorStop(1.0, 'rgba(139, 92, 246, 0.0)');
+    ctx.fillStyle = aura1; ctx.fillRect(0, 0, W, H);
+    const aura2 = ctx.createRadialGradient(780, 320, 20, 780, 320, 340);
+    aura2.addColorStop(0.0, 'rgba(236, 72, 153, 0.24)'); aura2.addColorStop(1.0, 'rgba(236, 72, 153, 0.0)');
+    ctx.fillStyle = aura2; ctx.fillRect(0, 0, W, H);
+    const aura3 = ctx.createRadialGradient(512, 650, 30, 512, 650, 420);
+    aura3.addColorStop(0.0, 'rgba(16, 185, 129, 0.22)'); aura3.addColorStop(1.0, 'rgba(16, 185, 129, 0.0)');
+    ctx.fillStyle = aura3; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    ctx.save();
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.6)'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 22;
+    ctx.beginPath(); ctx.roundRect(172, 516, 680, 324, 24); ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.restore();
+    const coverGrad = ctx.createLinearGradient(172, 516, 852, 840);
+    coverGrad.addColorStop(0.0, '#1e293b'); coverGrad.addColorStop(0.5, '#0f172a'); coverGrad.addColorStop(1.0, '#020617');
+    ctx.beginPath(); ctx.roundRect(172, 516, 680, 324, 24); ctx.fillStyle = coverGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(202, 744); ctx.quadraticCurveTo(356, 718, 512, 766); ctx.quadraticCurveTo(668, 718, 822, 744);
+    ctx.lineTo(822, 804); ctx.quadraticCurveTo(668, 778, 512, 824); ctx.quadraticCurveTo(356, 778, 202, 804); ctx.closePath();
+    const edgeGrad = ctx.createLinearGradient(0, 744, 0, 824);
+    edgeGrad.addColorStop(0.0, '#cbd5e1'); edgeGrad.addColorStop(0.5, '#94a3b8'); edgeGrad.addColorStop(1.0, '#64748b');
+    ctx.fillStyle = edgeGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 3;
+    [16, 32, 48].forEach(offset => {
+      ctx.beginPath(); ctx.moveTo(204, 744 + offset); ctx.quadraticCurveTo(356, 718 + offset, 512, 766 + offset);
+      ctx.quadraticCurveTo(668, 718 + offset, 820, 744 + offset); ctx.stroke();
+    });
+    const leftPage = ctx.createLinearGradient(202, 520, 512, 766);
+    leftPage.addColorStop(0.0, '#ffffff'); leftPage.addColorStop(1.0, '#e2e8f0');
+    ctx.beginPath(); ctx.moveTo(202, 526); ctx.quadraticCurveTo(356, 488, 512, 540);
+    ctx.lineTo(512, 766); ctx.quadraticCurveTo(356, 718, 202, 744); ctx.closePath(); ctx.fillStyle = leftPage; ctx.fill();
+    const rightPage = ctx.createLinearGradient(512, 540, 822, 744);
+    rightPage.addColorStop(0.0, '#e2e8f0'); rightPage.addColorStop(0.3, '#f8fafc'); rightPage.addColorStop(1.0, '#cbd5e1');
+    ctx.beginPath(); ctx.moveTo(512, 540); ctx.quadraticCurveTo(668, 488, 822, 526);
+    ctx.lineTo(822, 744); ctx.quadraticCurveTo(668, 718, 512, 766); ctx.closePath(); ctx.fillStyle = rightPage; ctx.fill();
+    ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    [584, 622, 660, 698].forEach((ly, i) => {
+      ctx.beginPath(); ctx.moveTo(240, ly); ctx.lineTo(i === 3 ? 420 : 472, ly + 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(552, ly + 8); ctx.lineTo(i === 3 ? 720 : 784, ly); ctx.stroke();
+    });
+    const spineShadow = ctx.createLinearGradient(484, 0, 540, 0);
+    spineShadow.addColorStop(0.0, 'rgba(15, 23, 42, 0.0)'); spineShadow.addColorStop(0.5, 'rgba(15, 23, 42, 0.35)'); spineShadow.addColorStop(1.0, 'rgba(15, 23, 42, 0.0)');
+    ctx.fillStyle = spineShadow; ctx.fillRect(484, 530, 56, 238);
+    ctx.restore();
+    ctx.save();
+    ctx.save();
+    ctx.shadowColor = 'rgba(2, 6, 23, 0.65)'; ctx.shadowBlur = 34; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 20;
+    const crownGrad = ctx.createLinearGradient(352, 360, 672, 500);
+    crownGrad.addColorStop(0.0, '#334155'); crownGrad.addColorStop(0.5, '#1e293b'); crownGrad.addColorStop(1.0, '#0f172a');
+    ctx.beginPath(); ctx.moveTo(352, 365); ctx.lineTo(352, 468); ctx.quadraticCurveTo(512, 540, 672, 468); ctx.lineTo(672, 365); ctx.closePath();
+    ctx.fillStyle = crownGrad; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.moveTo(352, 456); ctx.quadraticCurveTo(512, 526, 672, 456);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.8)'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(212, 338); ctx.lineTo(512, 466); ctx.lineTo(812, 338);
+    ctx.lineTo(812, 354); ctx.lineTo(512, 482); ctx.lineTo(212, 354); ctx.closePath(); ctx.fillStyle = '#020617'; ctx.fill();
+    const boardGrad = ctx.createLinearGradient(212, 200, 812, 466);
+    boardGrad.addColorStop(0.0, '#475569'); boardGrad.addColorStop(0.45, '#1e293b'); boardGrad.addColorStop(1.0, '#0f172a');
+    ctx.beginPath(); ctx.moveTo(512, 200); ctx.lineTo(812, 338); ctx.lineTo(512, 466); ctx.lineTo(212, 338); ctx.closePath();
+    ctx.fillStyle = boardGrad; ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(512, 332); ctx.quadraticCurveTo(645, 342, 744, 384); ctx.lineTo(744, 514);
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    const btnGrad = ctx.createRadialGradient(508, 328, 3, 512, 332, 20);
+    btnGrad.addColorStop(0.0, '#fef08a'); btnGrad.addColorStop(0.6, '#f59e0b'); btnGrad.addColorStop(1.0, '#b45309');
+    ctx.beginPath(); ctx.arc(512, 332, 18, 0, Math.PI * 2); ctx.fillStyle = btnGrad; ctx.fill();
+    const tasselGrad = ctx.createLinearGradient(724, 504, 764, 586);
+    tasselGrad.addColorStop(0.0, '#fde047'); tasselGrad.addColorStop(0.6, '#f59e0b'); tasselGrad.addColorStop(1.0, '#d97706');
+    ctx.beginPath(); ctx.moveTo(744, 504); ctx.lineTo(766, 582); ctx.quadraticCurveTo(744, 594, 722, 582); ctx.closePath();
+    ctx.fillStyle = tasselGrad; ctx.fill();
+    ctx.restore();
+    drawSparkle(ctx, 220, 225, 24, 'rgba(254, 240, 138, 0.92)');
+    drawSparkle(ctx, 800, 220, 28, 'rgba(255, 255, 255, 0.9)');
+    drawSparkle(ctx, 815, 785, 22, 'rgba(147, 197, 253, 0.88)');
+    drawSparkle(ctx, 210, 775, 20, 'rgba(255, 255, 255, 0.82)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createHistoIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#6b1d14'); bgGrad.addColorStop(0.48, '#b45309'); bgGrad.addColorStop(1.0, '#f59e0b');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(W * 0.5, H * 0.54, 40, W * 0.5, H * 0.54, 460);
+    aura.addColorStop(0.0, 'rgba(254, 240, 138, 0.36)'); aura.addColorStop(0.55, 'rgba(245, 158, 11, 0.16)'); aura.addColorStop(1.0, 'rgba(107, 29, 20, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    ctx.save();
+    ctx.save();
+    ctx.shadowColor = 'rgba(28, 10, 4, 0.65)'; ctx.shadowBlur = 38; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 24;
+    ctx.beginPath(); ctx.roundRect(154, 348, 716, 434, 28); ctx.fillStyle = '#451a03'; ctx.fill();
+    ctx.restore();
+    const coverGrad = ctx.createLinearGradient(154, 348, 870, 782);
+    coverGrad.addColorStop(0.0, '#78350f'); coverGrad.addColorStop(0.5, '#451a03'); coverGrad.addColorStop(1.0, '#270e02');
+    ctx.beginPath(); ctx.roundRect(154, 348, 716, 434, 28); ctx.fillStyle = coverGrad; ctx.fill();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(186, 716); ctx.quadraticCurveTo(350, 690, 512, 742); ctx.quadraticCurveTo(674, 690, 838, 716);
+    ctx.lineTo(838, 750); ctx.quadraticCurveTo(674, 724, 512, 770); ctx.quadraticCurveTo(350, 724, 186, 750); ctx.closePath();
+    ctx.fillStyle = '#d6c396'; ctx.fill();
+    const leftPageGrad = ctx.createLinearGradient(186, 360, 512, 738);
+    leftPageGrad.addColorStop(0.0, '#fffbeb'); leftPageGrad.addColorStop(0.75, '#fef3c7'); leftPageGrad.addColorStop(1.0, '#fde68a');
+    ctx.beginPath(); ctx.moveTo(186, 368); ctx.quadraticCurveTo(348, 326, 512, 386);
+    ctx.lineTo(512, 740); ctx.quadraticCurveTo(348, 682, 186, 722); ctx.closePath(); ctx.fillStyle = leftPageGrad; ctx.fill();
+    const rightPageGrad = ctx.createLinearGradient(512, 386, 838, 722);
+    rightPageGrad.addColorStop(0.0, '#fde68a'); rightPageGrad.addColorStop(0.25, '#fef3c7'); rightPageGrad.addColorStop(1.0, '#fcd34d');
+    ctx.beginPath(); ctx.moveTo(512, 386); ctx.quadraticCurveTo(676, 326, 838, 368);
+    ctx.lineTo(838, 722); ctx.quadraticCurveTo(676, 682, 512, 740); ctx.closePath(); ctx.fillStyle = rightPageGrad; ctx.fill();
+    const spineShadow = ctx.createLinearGradient(476, 0, 548, 0);
+    spineShadow.addColorStop(0.0, 'rgba(120, 53, 15, 0.0)'); spineShadow.addColorStop(0.5, 'rgba(120, 53, 15, 0.42)'); spineShadow.addColorStop(1.0, 'rgba(120, 53, 15, 0.0)');
+    ctx.fillStyle = spineShadow; ctx.fillRect(476, 372, 72, 366);
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.roundRect(228, 412, 68, 68, 10); ctx.fill();
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 4; ctx.stroke();
+    ctx.strokeStyle = 'rgba(146, 64, 14, 0.48)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    [[318,426,466,434],[318,464,466,472],[228,518,466,524],[228,560,466,566],[228,602,466,608],[228,644,405,649],
+     [554,434,792,422],[554,474,792,462],[554,514,792,502],[554,554,792,542],[554,594,792,582],[554,634,725,625]].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.moveTo(488, 728); ctx.lineTo(524, 728); ctx.lineTo(524, 832); ctx.lineTo(506, 806); ctx.lineTo(488, 832); ctx.closePath();
+    ctx.fillStyle = '#dc2626'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(585, 510); ctx.rotate(-42 * Math.PI / 180);
+    ctx.save();
+    ctx.shadowColor = 'rgba(28, 10, 4, 0.55)'; ctx.shadowBlur = 24; ctx.shadowOffsetX = 10; ctx.shadowOffsetY = 18;
+    const featherGrad = ctx.createLinearGradient(-40, -60, 290, 40);
+    featherGrad.addColorStop(0.0, '#f8fafc'); featherGrad.addColorStop(0.5, '#ffffff'); featherGrad.addColorStop(1.0, '#e2e8f0');
+    ctx.beginPath(); ctx.moveTo(10, 0); ctx.bezierCurveTo(65, -92, 220, -108, 355, -24);
+    ctx.bezierCurveTo(285, 58, 130, 82, 10, 0); ctx.closePath(); ctx.fillStyle = featherGrad; ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'; ctx.lineWidth = 4;
+    [85, 165, 245].forEach(fx => { ctx.beginPath(); ctx.moveTo(fx, -4); ctx.lineTo(fx - 18, -55); ctx.stroke(); });
+    const shaftGrad = ctx.createLinearGradient(-75, 0, 330, 0);
+    shaftGrad.addColorStop(0.0, '#fef08a'); shaftGrad.addColorStop(0.5, '#f59e0b'); shaftGrad.addColorStop(1.0, '#d97706');
+    ctx.beginPath(); ctx.moveTo(-88, 0); ctx.quadraticCurveTo(100, -10, 325, -20);
+    ctx.strokeStyle = shaftGrad; ctx.lineWidth = 14; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-125, 0); ctx.lineTo(-76, -18); ctx.lineTo(-68, 0); ctx.lineTo(-76, 18); ctx.closePath();
+    ctx.fillStyle = '#fde047'; ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+    drawSparkle(ctx, 220, 240, 26, 'rgba(254, 240, 138, 0.92)');
+    drawSparkle(ctx, 790, 225, 22, 'rgba(255, 255, 255, 0.88)');
+    drawSparkle(ctx, 785, 790, 26, 'rgba(253, 224, 71, 0.85)');
+    drawSparkle(ctx, 245, 795, 20, 'rgba(255, 255, 255, 0.8)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createLifeIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#047857'); bgGrad.addColorStop(0.55, '#10b981'); bgGrad.addColorStop(1.0, '#f59e0b');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(620, 320, 30, 620, 320, 440);
+    aura.addColorStop(0.0, 'rgba(254, 240, 138, 0.42)'); aura.addColorStop(0.55, 'rgba(253, 224, 71, 0.14)'); aura.addColorStop(1.0, 'rgba(5, 150, 105, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.22)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    ctx.save();
+    ctx.translate(458, 578); ctx.rotate(-7 * Math.PI / 180);
+    const nbX = -215, nbY = -230, nbW = 430, nbH = 490;
+    ['#10b981', '#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6', '#06b6d4'].forEach((col, i) => {
+      ctx.beginPath(); ctx.roundRect(nbX + nbW - 18, nbY + 48 + i * 66, 52, 46, 12);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)'; ctx.lineWidth = 3; ctx.stroke();
+    });
+    ctx.save();
+    ctx.shadowColor = 'rgba(6, 78, 59, 0.55)'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 22;
+    ctx.beginPath(); ctx.roundRect(nbX, nbY, nbW, nbH, 40); ctx.fillStyle = '#064e3b'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(nbX, nbY, nbW, nbH, 40); ctx.clip();
+    const pageGrad = ctx.createLinearGradient(nbX, nbY, nbX + nbW, nbY + nbH);
+    pageGrad.addColorStop(0.0, '#ffffff'); pageGrad.addColorStop(0.65, '#fffbeb'); pageGrad.addColorStop(1.0, '#fef3c7');
+    ctx.fillStyle = pageGrad; ctx.fillRect(nbX, nbY, nbW, nbH);
+    const spineGrad = ctx.createLinearGradient(nbX, 0, nbX + 96, 0);
+    spineGrad.addColorStop(0.0, '#064e3b'); spineGrad.addColorStop(0.75, '#065f46'); spineGrad.addColorStop(1.0, '#047857');
+    ctx.fillStyle = spineGrad; ctx.fillRect(nbX, nbY, 96, nbH);
+    ctx.fillStyle = '#fbbf24'; ctx.fillRect(nbX + 86, nbY, 8, nbH);
+    const pocketGrad = ctx.createLinearGradient(nbX + 94, nbY + 280, nbX + nbW, nbY + nbH);
+    pocketGrad.addColorStop(0.0, '#d1fae5'); pocketGrad.addColorStop(1.0, '#6ee7b7');
+    ctx.beginPath(); ctx.moveTo(nbX + 94, nbY + 295); ctx.quadraticCurveTo(nbX + 260, nbY + 335, nbX + nbW, nbY + 295);
+    ctx.lineTo(nbX + nbW, nbY + nbH); ctx.lineTo(nbX + 94, nbY + nbH); ctx.closePath();
+    ctx.fillStyle = pocketGrad; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(nbX + 106, nbY + 312); ctx.quadraticCurveTo(nbX + 260, nbY + 350, nbX + nbW - 12, nbY + 312);
+    ctx.strokeStyle = 'rgba(5, 150, 105, 0.5)'; ctx.lineWidth = 6; ctx.setLineDash([14, 10]); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    [100, 152, 204].forEach((oy, idx) => {
+      ctx.beginPath(); ctx.moveTo(nbX + 132, nbY + oy); ctx.lineTo(nbX + 132 + (idx === 2 ? 130 : 210), nbY + oy); ctx.stroke();
+    });
+    ctx.restore();
+    ctx.beginPath(); ctx.roundRect(nbX, nbY, nbW, nbH, 40);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)'; ctx.lineWidth = 6; ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.translate(650, 345); ctx.rotate(12 * Math.PI / 180);
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.9)'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    [-75, -38, 0, 38, 75].forEach(deg => {
+      const rad = (deg - 90) * Math.PI / 180;
+      ctx.beginPath(); ctx.moveTo(Math.cos(rad) * 168, Math.sin(rad) * 168); ctx.lineTo(Math.cos(rad) * 205, Math.sin(rad) * 205); ctx.stroke();
+    });
+    ctx.save();
+    ctx.shadowColor = 'rgba(6, 78, 59, 0.48)'; ctx.shadowBlur = 32; ctx.shadowOffsetX = -6; ctx.shadowOffsetY = 18;
+    ctx.beginPath(); ctx.arc(0, -24, 132, Math.PI * 0.78, Math.PI * 0.22, false);
+    ctx.quadraticCurveTo(96, 86, 62, 134); ctx.lineTo(-62, 134);
+    ctx.quadraticCurveTo(-96, 86, Math.cos(Math.PI * 0.78) * 132, -24 + Math.sin(Math.PI * 0.78) * 132); ctx.closePath();
+    const bulbGrad = ctx.createRadialGradient(-30, -56, 16, 0, -20, 145);
+    bulbGrad.addColorStop(0.0, '#ffffff'); bulbGrad.addColorStop(0.65, '#fef9c3'); bulbGrad.addColorStop(1.0, '#fde047');
+    ctx.fillStyle = bulbGrad; ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.ellipse(-52, -68, 22, 44, -30 * Math.PI / 180, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)'; ctx.fill();
+    drawStar(ctx, 0, -24, 5, 58, 26, '#f59e0b');
+    const baseGrad = ctx.createLinearGradient(-56, 0, 56, 0);
+    baseGrad.addColorStop(0.0, '#d97706'); baseGrad.addColorStop(0.4, '#fef08a'); baseGrad.addColorStop(1.0, '#b45309');
+    ctx.beginPath(); ctx.roundRect(-56, 132, 112, 32, 14); ctx.fillStyle = baseGrad; ctx.fill();
+    ctx.beginPath(); ctx.roundRect(-44, 170, 88, 28, 14); ctx.fillStyle = '#92400e'; ctx.fill();
+    ctx.restore();
+    drawSparkle(ctx, 215, 240, 26, 'rgba(255, 255, 255, 0.9)');
+    drawSparkle(ctx, 825, 195, 24, 'rgba(254, 240, 138, 0.95)');
+    drawSparkle(ctx, 795, 795, 24, 'rgba(255, 255, 255, 0.85)');
+    drawSparkle(ctx, 210, 775, 20, 'rgba(167, 243, 208, 0.88)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  function createPartyIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#4c1d95'); bgGrad.addColorStop(0.5, '#7c3aed'); bgGrad.addColorStop(1.0, '#06b6d4');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 460);
+    aura.addColorStop(0.0, 'rgba(250, 204, 21, 0.25)'); aura.addColorStop(0.55, 'rgba(0, 229, 255, 0.14)'); aura.addColorStop(1.0, 'rgba(76, 29, 149, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    [
+      { x: 560, y: 270, rot: -16, suit: '♠', color: '#0f172a', label: 'A' },
+      { x: 705, y: 310, rot: 22,  suit: '♥', color: '#e11d48', label: 'K' }
+    ].forEach(card => {
+      ctx.save(); ctx.translate(card.x, card.y); ctx.rotate(card.rot * Math.PI / 180);
+      ctx.shadowColor = 'rgba(15, 10, 40, 0.5)'; ctx.shadowBlur = 22; ctx.shadowOffsetY = 12;
+      ctx.beginPath(); ctx.roundRect(-62, -88, 124, 176, 18); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)'; ctx.stroke();
+      ctx.shadowColor = 'transparent'; ctx.fillStyle = card.color;
+      ctx.font = '900 38px sans-serif'; ctx.textAlign = 'left'; ctx.fillText(card.label, -46, -42);
+      ctx.font = '84px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(card.suit, 0, 12);
+      ctx.restore();
+    });
+    [
+      { pts: [[440, 520], [500, 320], [390, 210]], col: '#00e5ff' },
+      { pts: [[485, 555], [680, 480], [820, 560]], col: '#f43f5e' },
+      { pts: [[460, 535], [610, 390], [660, 180]], col: '#facc15' },
+      { pts: [[495, 580], [720, 620], [780, 740]], col: '#10b981' }
+    ].forEach(r => {
+      ctx.beginPath(); ctx.moveTo(r.pts[0][0], r.pts[0][1]);
+      ctx.quadraticCurveTo(r.pts[1][0], r.pts[1][1], r.pts[2][0], r.pts[2][1]);
+      ctx.strokeStyle = r.col; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.stroke();
+    });
+    drawStar(ctx, 435, 295, 5, 42, 18, '#fef08a');
+    drawStar(ctx, 760, 485, 5, 34, 15, '#facc15');
+    drawStar(ctx, 645, 210, 5, 26, 12, '#00e5ff');
+    [
+      { x: 310, y: 270, w: 28, h: 16, rot: 35,  col: '#f43f5e' },
+      { x: 520, y: 195, w: 26, h: 16, rot: -25, col: '#10b981' },
+      { x: 810, y: 380, w: 30, h: 16, rot: 55,  col: '#fef08a' },
+      { x: 675, y: 695, w: 28, h: 16, rot: -40, col: '#00e5ff' },
+      { x: 360, y: 390, w: 22, h: 14, rot: 18,  col: '#fb923c' }
+    ].forEach(cf => {
+      ctx.save(); ctx.translate(cf.x, cf.y); ctx.rotate(cf.rot * Math.PI / 180);
+      ctx.fillStyle = cf.col; ctx.beginPath(); ctx.roundRect(-cf.w / 2, -cf.h / 2, cf.w, cf.h, 5); ctx.fill(); ctx.restore();
+    });
+    ctx.save();
+    ctx.translate(345, 650); ctx.rotate(42 * Math.PI / 180);
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 10, 40, 0.65)'; ctx.shadowBlur = 34; ctx.shadowOffsetX = 6; ctx.shadowOffsetY = 20;
+    ctx.beginPath(); ctx.moveTo(-124, -155); ctx.lineTo(124, -155);
+    ctx.lineTo(24, 185); ctx.quadraticCurveTo(0, 210, -24, 185); ctx.closePath();
+    const coneGrad = ctx.createLinearGradient(-124, 0, 124, 0);
+    coneGrad.addColorStop(0.0, '#d97706'); coneGrad.addColorStop(0.35, '#fef08a'); coneGrad.addColorStop(0.7, '#facc15'); coneGrad.addColorStop(1.0, '#b45309');
+    ctx.fillStyle = coneGrad; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(-124, -155); ctx.lineTo(124, -155);
+    ctx.lineTo(24, 185); ctx.quadraticCurveTo(0, 210, -24, 185); ctx.closePath(); ctx.clip();
+    ctx.fillStyle = 'rgba(244, 63, 94, 0.85)';
+    [-110, 10, 130].forEach(sy => {
+      ctx.beginPath(); ctx.moveTo(-150, sy); ctx.lineTo(150, sy - 65); ctx.lineTo(150, sy - 25); ctx.lineTo(-150, sy + 40); ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+    ctx.beginPath(); ctx.moveTo(-98, -155); ctx.lineTo(-56, -155); ctx.lineTo(-8, 195); ctx.lineTo(-24, 185); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.beginPath(); ctx.ellipse(0, -155, 126, 36, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#1e1b4b'; ctx.fill(); ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 10; ctx.stroke();
+    ctx.restore();
+    drawSparkle(ctx, 210, 220, 24, 'rgba(255, 255, 255, 0.9)');
+    drawSparkle(ctx, 825, 760, 24, 'rgba(254, 240, 138, 0.9)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
+  const cachedGameIcons = {};
+  const GAME_ICON_BUILDERS = {
+    bio: createBioIconDataUrl,
+    lab: createLabIconDataUrl,
+    battle: createBattleIconDataUrl,
+    casino: createCasinoIconDataUrl,
+    academi: createAcademiIconDataUrl,
+    histo: createHistoIconDataUrl,
+    life: createLifeIconDataUrl,
+    party: createPartyIconDataUrl
+  };
+
+  function getOfficialGameIconUrl(id) {
+    if (cachedGameIcons[id]) return cachedGameIcons[id];
+    const builder = GAME_ICON_BUILDERS[id];
+    if (!builder) return '';
+    cachedGameIcons[id] = builder();
+    return cachedGameIcons[id];
+  }
+
+  /* ============================================================================
+     4. ロジカ・ポータル公式アイコン描画（icon.html 準拠 1024×1024 PNG生成）
+  ============================================================================ */
+  function drawSparkle(ctx, x, y, r, color) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(0, 0, r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, r);
+    ctx.quadraticCurveTo(0, 0, -r, 0);
+    ctx.quadraticCurveTo(0, 0, 0, -r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function fillQuad(ctx, a, b, c, d, fillStyle) {
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.lineTo(d.x, d.y);
+    ctx.closePath();
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+  }
+
+  function drawWatermarkDNA(ctx, cx, cy, angleDeg, scale, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angleDeg * Math.PI / 180);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#67e8f9';
+    ctx.lineCap = 'round';
+    const h = 110;
+    const amp = 26;
+    ctx.lineWidth = 8;
+    for (let s = -1; s <= 1; s += 2) {
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const t = i / 24;
+        const y = -h / 2 + t * h;
+        const x = Math.sin(t * Math.PI * 2) * amp * s;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.lineWidth = 5;
+    [0.15, 0.35, 0.65, 0.85].forEach(t => {
+      const y = -h / 2 + t * h;
+      const x = Math.sin(t * Math.PI * 2) * amp;
+      ctx.beginPath();
+      ctx.moveTo(-x, y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function drawWatermarkTube(ctx, cx, cy, angleDeg, scale, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angleDeg * Math.PI / 180);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#c4b5fd';
+    ctx.fillStyle = '#c4b5fd';
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(-22, -52);
+    ctx.lineTo(-22, 34);
+    ctx.arc(0, 34, 22, Math.PI, 0, true);
+    ctx.lineTo(22, -52);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(-30, -62, 60, 11, 5.5);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-16, 4);
+    ctx.lineTo(-16, 34);
+    ctx.arc(0, 34, 16, Math.PI, 0, true);
+    ctx.lineTo(16, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawWatermarkSwords(ctx, cx, cy, scale, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#fca5a5';
+    ctx.fillStyle = '#fca5a5';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, -48);
+    ctx.lineTo(40, -34);
+    ctx.lineTo(40, 2);
+    ctx.quadraticCurveTo(40, 36, 0, 54);
+    ctx.quadraticCurveTo(-40, 36, -40, 2);
+    ctx.lineTo(-40, -34);
+    ctx.closePath();
+    ctx.stroke();
+    [-42, 42].forEach(deg => {
+      ctx.save();
+      ctx.rotate(deg * Math.PI / 180);
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(0, -56);
+      ctx.lineTo(0, 46);
+      ctx.stroke();
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(-18, 22);
+      ctx.lineTo(18, 22);
+      ctx.stroke();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawWatermarkDice(ctx, cx, cy, scale, alpha) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = '#fde047';
+    ctx.fillStyle = '#fde047';
+    ctx.lineWidth = 6;
+    ctx.lineJoin = 'round';
+    const s = 54;
+    const c30 = Math.cos(Math.PI / 6);
+    const s30 = Math.sin(Math.PI / 6);
+    ctx.beginPath();
+    ctx.moveTo(0, -s);
+    ctx.lineTo(s * c30, -s * s30);
+    ctx.lineTo(s * c30, s * s30);
+    ctx.lineTo(0, s);
+    ctx.lineTo(-s * c30, s * s30);
+    ctx.lineTo(-s * c30, -s * s30);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-s * c30, -s * s30);
+    ctx.lineTo(0, 0);
+    ctx.lineTo(s * c30, -s * s30);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, s);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.5, 9, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let cachedOfficialIconUrl = '';
+
+  function renderOfficialIconAndApply() {
+    if (!cachedOfficialIconUrl) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 1024;
+      const ctx = canvas.getContext('2d');
+      const W = 1024;
+      const H = 1024;
+      const R = 224;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(R, 0);
+    ctx.lineTo(W - R, 0);
+    ctx.quadraticCurveTo(W, 0, W, R);
+    ctx.lineTo(W, H - R);
+    ctx.quadraticCurveTo(W, H, W - R, H);
+    ctx.lineTo(R, H);
+    ctx.quadraticCurveTo(0, H, 0, H - R);
+    ctx.lineTo(0, R);
+    ctx.quadraticCurveTo(0, 0, R, 0);
+    ctx.closePath();
+    ctx.clip();
+
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#090d16');
+    bgGrad.addColorStop(0.45, '#172554');
+    bgGrad.addColorStop(1.0, '#1e1b4b');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    const glows = [
+      [280, 290, 380, 'rgba(6, 182, 212, 0.34)', 'rgba(6, 182, 212, 0.0)'],
+      [740, 290, 360, 'rgba(168, 85, 247, 0.32)', 'rgba(168, 85, 247, 0.0)'],
+      [300, 750, 360, 'rgba(239, 68, 68, 0.28)', 'rgba(239, 68, 68, 0.0)'],
+      [720, 730, 380, 'rgba(234, 179, 8, 0.32)', 'rgba(234, 179, 8, 0.0)']
+    ];
+    glows.forEach(([gx, gy, gr, c0, c1]) => {
+      const g = ctx.createRadialGradient(gx, gy, 20, gx, gy, gr);
+      g.addColorStop(0.0, c0);
+      g.addColorStop(1.0, c1);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 360, 0, Math.PI * 2);
+    const ringGrad = ctx.createLinearGradient(150, 150, 874, 874);
+    ringGrad.addColorStop(0.0, 'rgba(56, 189, 248, 0.45)');
+    ringGrad.addColorStop(0.35, 'rgba(168, 85, 247, 0.35)');
+    ringGrad.addColorStop(0.7, 'rgba(244, 63, 94, 0.35)');
+    ringGrad.addColorStop(1.0, 'rgba(250, 204, 21, 0.45)');
+    ctx.strokeStyle = ringGrad;
+    ctx.lineWidth = 8;
+    ctx.stroke();
+    ctx.restore();
+
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.16)');
+    glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad;
+    ctx.fillRect(0, 0, W, H * 0.45);
+
+    drawWatermarkDNA(ctx, 198, 250, -28, 1.0, 0.18);
+    drawWatermarkTube(ctx, 685, 255, 24, 1.0, 0.18);
+    drawWatermarkSwords(ctx, 192, 545, 1.0, 0.18);
+    drawWatermarkDice(ctx, 785, 455, 1.0, 0.18);
+    drawWatermarkDice(ctx, 560, 175, 0.62, 0.11);
+    drawWatermarkSwords(ctx, 825, 285, 0.62, 0.11);
+    drawWatermarkTube(ctx, 615, 835, -20, 0.65, 0.11);
+    drawWatermarkDNA(ctx, 210, 795, 32, 0.65, 0.11);
+
+    const P = [
+      { x: 306, y: 236 },
+      { x: 446, y: 236 },
+      { x: 446, y: 586 },
+      { x: 676, y: 586 },
+      { x: 676, y: 726 },
+      { x: 306, y: 726 }
+    ];
+    const Q = P.map(pt => ({ x: pt.x + 62, y: pt.y + 56 }));
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetX = 16;
+    ctx.shadowOffsetY = 28;
+    ctx.beginPath();
+    ctx.moveTo(Q[0].x, Q[0].y);
+    for (let i = 1; i < Q.length; i++) ctx.lineTo(Q[i].x, Q[i].y);
+    ctx.closePath();
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.restore();
+
+    const side1Grad = ctx.createLinearGradient(P[1].x, P[1].y, Q[2].x, Q[2].y);
+    side1Grad.addColorStop(0.0, '#38bdf8');
+    side1Grad.addColorStop(0.6, '#6366f1');
+    side1Grad.addColorStop(1.0, '#7c3aed');
+    fillQuad(ctx, P[1], Q[1], Q[2], P[2], side1Grad);
+
+    const topBarGrad = ctx.createLinearGradient(P[2].x, P[2].y, Q[3].x, Q[3].y);
+    topBarGrad.addColorStop(0.0, '#a855f7');
+    topBarGrad.addColorStop(1.0, '#ec4899');
+    fillQuad(ctx, P[2], Q[2], Q[3], P[3], topBarGrad);
+
+    const side2Grad = ctx.createLinearGradient(P[3].x, P[3].y, Q[4].x, Q[4].y);
+    side2Grad.addColorStop(0.0, '#f43f5e');
+    side2Grad.addColorStop(1.0, '#f59e0b');
+    fillQuad(ctx, P[3], Q[3], Q[4], P[4], side2Grad);
+
+    const botGrad = ctx.createLinearGradient(P[5].x, P[5].y, Q[4].x, Q[4].y);
+    botGrad.addColorStop(0.0, '#0284c7');
+    botGrad.addColorStop(0.5, '#6366f1');
+    botGrad.addColorStop(1.0, '#d97706');
+    fillQuad(ctx, P[5], P[4], Q[4], Q[5], botGrad);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(P[0].x, P[0].y);
+    for (let i = 1; i < P.length; i++) ctx.lineTo(P[i].x, P[i].y);
+    ctx.closePath();
+    const frontGrad = ctx.createLinearGradient(P[0].x, P[0].y, P[4].x, P[4].y);
+    frontGrad.addColorStop(0.0, '#ffffff');
+    frontGrad.addColorStop(0.45, '#f1f5f9');
+    frontGrad.addColorStop(1.0, '#cbd5e1');
+    ctx.fillStyle = frontGrad;
+    ctx.fill();
+
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(260, 420);
+    ctx.lineTo(540, 180);
+    ctx.lineTo(620, 260);
+    ctx.lineTo(310, 520);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(P[0].x, P[0].y);
+    for (let i = 1; i < P.length; i++) ctx.lineTo(P[i].x, P[i].y);
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    drawSparkle(ctx, 225, 240, 24, 'rgba(56, 189, 248, 0.9)');
+    drawSparkle(ctx, 795, 250, 28, 'rgba(192, 132, 252, 0.9)');
+    drawSparkle(ctx, 790, 770, 24, 'rgba(250, 204, 21, 0.9)');
+    drawSparkle(ctx, 235, 765, 20, 'rgba(248, 113, 113, 0.85)');
+
+      ctx.restore();
+      cachedOfficialIconUrl = canvas.toDataURL('image/png', 1.0);
+    }
+
+    const brandImg = document.getElementById('brandIconImg');
+    if (brandImg) brandImg.src = cachedOfficialIconUrl;
+
+    ['appFavicon', 'appleTouchIcon', 'appleTouchIconPre'].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link) {
+        link.type = 'image/png';
+        link.href = cachedOfficialIconUrl;
+      }
+    });
+  }
+
+  // アイコンは logica-launcher-icon-1024x1024.png を静的参照するため上書きしない
+  window.addEventListener('DOMContentLoaded', () => {
+    updateEnvButton();
+    renderAllShelves();
+  });
+</script>
+</body>
+</html>
