@@ -608,6 +608,17 @@
       locked: false
     },
     {
+      id: 'puzzle',
+      name: 'パズル・ロジカ',
+      emoji: '🧩',
+      genre: '総合パズル',
+      desc: '9大頭脳パズル × 3ジャンル無限プレイ',
+      gradient: 'linear-gradient(135deg, #0ea5e9, #a855f7)',
+      localUrl: '../パズル・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/puzzle-logica-/index.html',
+      locked: false
+    },
+    {
       id: 'create',
       name: 'クリエイト・ロジカ',
       emoji: '🛠️',
@@ -1472,6 +1483,97 @@
     return c.toDataURL('image/png');
   }
 
+  function createPuzzleIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function traceJigsawPath(x, y, s, top, right, bottom, left, rCorner = 34) {
+      const k = s * 0.24, neck = s * 0.14;
+      ctx.beginPath();
+      ctx.moveTo(x + rCorner, y);
+      if (top === 0) { ctx.lineTo(x + s - rCorner, y); }
+      else {
+        const dir = -top;
+        ctx.lineTo(x + s * 0.5 - neck, y);
+        ctx.bezierCurveTo(x + s * 0.5 - neck * 1.6, y + dir * k * 1.15, x + s * 0.5 + neck * 1.6, y + dir * k * 1.15, x + s * 0.5 + neck, y);
+        ctx.lineTo(x + s - rCorner, y);
+      }
+      ctx.quadraticCurveTo(x + s, y, x + s, y + rCorner);
+      if (right === 0) { ctx.lineTo(x + s, y + s - rCorner); }
+      else {
+        const dir = right;
+        ctx.lineTo(x + s, y + s * 0.5 - neck);
+        ctx.bezierCurveTo(x + s + dir * k * 1.15, y + s * 0.5 - neck * 1.6, x + s + dir * k * 1.15, y + s * 0.5 + neck * 1.6, x + s, y + s * 0.5 + neck);
+        ctx.lineTo(x + s, y + s - rCorner);
+      }
+      ctx.quadraticCurveTo(x + s, y + s, x + s - rCorner, y + s);
+      if (bottom === 0) { ctx.lineTo(x + rCorner, y + s); }
+      else {
+        const dir = bottom;
+        ctx.lineTo(x + s * 0.5 + neck, y + s);
+        ctx.bezierCurveTo(x + s * 0.5 + neck * 1.6, y + s + dir * k * 1.15, x + s * 0.5 - neck * 1.6, y + s + dir * k * 1.15, x + s * 0.5 - neck, y + s);
+        ctx.lineTo(x + rCorner, y + s);
+      }
+      ctx.quadraticCurveTo(x, y + s, x, y + s - rCorner);
+      if (left === 0) { ctx.lineTo(x, y + rCorner); }
+      else {
+        const dir = -left;
+        ctx.lineTo(x, y + s * 0.5 + neck);
+        ctx.bezierCurveTo(x + dir * k * 1.15, y + s * 0.5 + neck * 1.6, x + dir * k * 1.15, y + s * 0.5 - neck * 1.6, x, y + s * 0.5 - neck);
+        ctx.lineTo(x, y + rCorner);
+      }
+      ctx.quadraticCurveTo(x, y, x + rCorner, y);
+      ctx.closePath();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#090d16'); bgGrad.addColorStop(0.5, '#0f172a'); bgGrad.addColorStop(1.0, '#1e1b4b');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura1 = ctx.createRadialGradient(250, 250, 20, 250, 250, 480);
+    aura1.addColorStop(0.0, 'rgba(56, 189, 248, 0.25)'); aura1.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+    ctx.fillStyle = aura1; ctx.fillRect(0, 0, W, H);
+    const aura2 = ctx.createRadialGradient(780, 780, 20, 780, 780, 480);
+    aura2.addColorStop(0.0, 'rgba(168, 85, 247, 0.26)'); aura2.addColorStop(1.0, 'rgba(168, 85, 247, 0.0)');
+    ctx.fillStyle = aura2; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.16)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    const s = 266, ox = 232, oy = 232;
+    [
+      { x: ox, y: oy, t: 0, r: 1, b: 1, l: 0, c1: '#38bdf8', c2: '#0284c7', float: false },
+      { x: ox + s, y: oy, t: 0, r: 0, b: -1, l: -1, c1: '#c084fc', c2: '#7c3aed', float: false },
+      { x: ox, y: oy + s, t: -1, r: -1, b: 0, l: 0, c1: '#34d399', c2: '#059669', float: false },
+      { x: ox + s + 34, y: oy + s + 34, t: 1, r: 0, b: 0, l: 1, c1: '#fde047', c2: '#d97706', float: true }
+    ].forEach(p => {
+      ctx.save();
+      ctx.shadowColor = p.float ? 'rgba(250, 204, 21, 0.55)' : 'rgba(0, 0, 0, 0.55)';
+      ctx.shadowBlur = p.float ? 38 : 26;
+      ctx.shadowOffsetX = p.float ? 12 : 4;
+      ctx.shadowOffsetY = p.float ? 22 : 12;
+      traceJigsawPath(p.x, p.y, s, p.t, p.r, p.b, p.l, 38);
+      const grad = ctx.createLinearGradient(p.x, p.y, p.x + s, p.y + s);
+      grad.addColorStop(0.0, p.c1); grad.addColorStop(1.0, p.c2);
+      ctx.fillStyle = grad; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      traceJigsawPath(p.x, p.y, s, p.t, p.r, p.b, p.l, 38);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)'; ctx.lineWidth = 7; ctx.stroke();
+      ctx.clip();
+      const gloss = ctx.createLinearGradient(0, p.y - 60, 0, p.y + s * 0.5);
+      gloss.addColorStop(0.0, 'rgba(255, 255, 255, 0.28)'); gloss.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = gloss; ctx.fillRect(p.x - 80, p.y - 80, s + 160, s * 0.65);
+      ctx.restore();
+    });
+    drawSparkle(ctx, 175, 195, 24, 'rgba(56, 189, 248, 0.92)');
+    drawSparkle(ctx, 845, 190, 22, 'rgba(192, 132, 252, 0.92)');
+    drawSparkle(ctx, 840, 835, 28, 'rgba(254, 240, 138, 0.95)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -1481,7 +1583,8 @@
     academi: createAcademiIconDataUrl,
     histo: createHistoIconDataUrl,
     life: createLifeIconDataUrl,
-    party: createPartyIconDataUrl
+    party: createPartyIconDataUrl,
+    puzzle: createPuzzleIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
