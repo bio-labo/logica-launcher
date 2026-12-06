@@ -632,21 +632,19 @@
     }
   ];
 
-  // ✨ 別作品・新作はここに追加していく（例はコメント参照）
+  // ✨ 別作品・新作はここに追加していく
   const NEW_GAMES = [
-    /*
     {
-      id: 'sample-new',
-      name: '新作タイトル',
-      emoji: '🚀',
-      genre: '新作',
-      desc: 'ここに説明文を入れる',
-      gradient: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
-      localUrl: '../新作フォルダ/index.html',
-      webUrl: 'https://bio-labo.github.io/sample-new/index.html',
+      id: 'calc-one',
+      name: 'CALC ONE',
+      emoji: '🧮',
+      genre: 'オールインワン電卓',
+      desc: '普通・関数13機能・理科公式・日常計算13機能',
+      gradient: 'linear-gradient(135deg, #38bdf8, #4f46e5)',
+      localUrl: '../計算アプリ/index.html',
+      webUrl: 'https://bio-labo.github.io/calc-one/',
       locked: false
     }
-    */
   ];
 
   /* ============================================================================
@@ -1574,6 +1572,65 @@
     return c.toDataURL('image/png');
   }
 
+  function createCalcOneIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#090d16'); bgGrad.addColorStop(0.5, '#0f172a'); bgGrad.addColorStop(1.0, '#1e1b4b');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura1 = ctx.createRadialGradient(240, 240, 20, 240, 240, 480);
+    aura1.addColorStop(0.0, 'rgba(56, 189, 248, 0.28)'); aura1.addColorStop(1.0, 'rgba(56, 189, 248, 0.0)');
+    ctx.fillStyle = aura1; ctx.fillRect(0, 0, W, H);
+    const aura2 = ctx.createRadialGradient(780, 780, 20, 780, 780, 480);
+    aura2.addColorStop(0.0, 'rgba(99, 102, 241, 0.28)'); aura2.addColorStop(1.0, 'rgba(99, 102, 241, 0.0)');
+    ctx.fillStyle = aura2; ctx.fillRect(0, 0, W, H);
+    const bx = 172, by = 172, bs = 680;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'; ctx.shadowBlur = 42; ctx.shadowOffsetY = 20;
+    ctx.beginPath(); ctx.roundRect(bx, by, bs, bs, 96); ctx.fillStyle = '#0b1120'; ctx.fill();
+    ctx.restore();
+    const frameGrad = ctx.createLinearGradient(bx, by, bx + bs, by + bs);
+    frameGrad.addColorStop(0.0, '#38bdf8'); frameGrad.addColorStop(0.5, '#6366f1'); frameGrad.addColorStop(1.0, '#34d399');
+    ctx.beginPath(); ctx.roundRect(bx, by, bs, bs, 96); ctx.fillStyle = '#111827'; ctx.fill();
+    ctx.strokeStyle = frameGrad; ctx.lineWidth = 14; ctx.stroke();
+    const tiles = [
+      { sym: '＋', c1: '#38bdf8', c2: '#0284c7' },
+      { sym: '−', c1: '#818cf8', c2: '#4f46e5' },
+      { sym: '×', c1: '#34d399', c2: '#059669' },
+      { sym: '÷', c1: '#fb923c', c2: '#ea580c' }
+    ];
+    const pad = 44, gap = 32, ts = (bs - pad * 2 - gap) / 2;
+    tiles.forEach((t, idx) => {
+      const col = idx % 2, row = Math.floor(idx / 2);
+      const tx = bx + pad + col * (ts + gap), ty = by + pad + row * (ts + gap);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 10;
+      const g = ctx.createLinearGradient(tx, ty, tx + ts, ty + ts);
+      g.addColorStop(0.0, t.c1); g.addColorStop(1.0, t.c2);
+      ctx.beginPath(); ctx.roundRect(tx, ty, ts, ts, 52); ctx.fillStyle = g; ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(tx, ty, ts, ts, 52); ctx.clip();
+      const gloss = ctx.createLinearGradient(0, ty, 0, ty + ts * 0.5);
+      gloss.addColorStop(0.0, 'rgba(255, 255, 255, 0.26)'); gloss.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = gloss; ctx.fillRect(tx, ty, ts, ts * 0.5);
+      ctx.restore();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 170px "Segoe UI", "Hiragino Sans", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(t.sym, tx + ts / 2, ty + ts / 2 + 6);
+    });
+    drawSparkle(ctx, 130, 145, 22, 'rgba(56, 189, 248, 0.9)');
+    drawSparkle(ctx, 895, 880, 24, 'rgba(251, 146, 60, 0.9)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -1584,7 +1641,8 @@
     histo: createHistoIconDataUrl,
     life: createLifeIconDataUrl,
     party: createPartyIconDataUrl,
-    puzzle: createPuzzleIconDataUrl
+    puzzle: createPuzzleIconDataUrl,
+    'calc-one': createCalcOneIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
