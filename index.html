@@ -149,12 +149,6 @@
     transform: scale(0.96);
   }
 
-  .pill-btn.env-web {
-    border-color: rgba(168, 85, 247, 0.4);
-    background: rgba(168, 85, 247, 0.16);
-    color: #f3e8ff;
-  }
-
   /* 棚セクション */
   .shelf-section {
     display: flex;
@@ -465,10 +459,6 @@
       </div>
     </div>
     <div class="header-actions">
-      <button type="button" id="envToggleBtn" class="pill-btn" onclick="toggleEnvMode()" title="ローカル版とWeb公開版の起動先を切り替えます">
-        <span id="envIcon">💻</span>
-        <span id="envLabel">ローカル起動</span>
-      </button>
       <button type="button" id="reloadBtn" class="pill-btn" onclick="reloadLauncher()" title="ランチャーを最新状態に再読み込みします">
         <span>🔄</span>
         <span>再読み込み</span>
@@ -659,14 +649,8 @@
   ];
 
   /* ============================================================================
-     2. 環境判定 & レンダリング
+     2. レンダリング & UI操作
   ============================================================================ */
-  const isDefaultLocal = (
-    window.location.protocol === 'file:' ||
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1'
-  );
-  let useLocalUrl = isDefaultLocal;
   let toastTimer = null;
 
   function showToast(message) {
@@ -678,29 +662,6 @@
     toastTimer = setTimeout(() => {
       toast.classList.remove('show');
     }, 2200);
-  }
-
-  function updateEnvButton() {
-    const btn = document.getElementById('envToggleBtn');
-    const icon = document.getElementById('envIcon');
-    const label = document.getElementById('envLabel');
-    if (!btn || !icon || !label) return;
-    if (useLocalUrl) {
-      btn.classList.remove('env-web');
-      icon.textContent = '💻';
-      label.textContent = 'ローカル起動';
-    } else {
-      btn.classList.add('env-web');
-      icon.textContent = '🌐';
-      label.textContent = 'Web版起動';
-    }
-  }
-
-  function toggleEnvMode() {
-    useLocalUrl = !useLocalUrl;
-    updateEnvButton();
-    renderAllShelves();
-    showToast(useLocalUrl ? '💻 ローカルファイルを開くモードに切替' : '🌐 Web公開版URLを開くモードに切替');
   }
 
   function togglePwaGuide() {
@@ -727,7 +688,7 @@
         showToast(game.lockReason || '🔒 制作途中のため開けません');
       });
     } else {
-      el.href = useLocalUrl ? game.localUrl : game.webUrl;
+      el.href = game.webUrl;
       el.target = '_blank';
       el.rel = 'noopener noreferrer';
     }
@@ -2092,7 +2053,6 @@
 
   // アイコンは logica-launcher-icon-1024x1024.png を静的参照するため上書きしない
   window.addEventListener('DOMContentLoaded', () => {
-    updateEnvButton();
     renderAllShelves();
   });
 </script>
