@@ -645,6 +645,17 @@
       localUrl: '../計算アプリ/index.html',
       webUrl: 'https://bio-labo.github.io/calc-one/',
       locked: false
+    },
+    {
+      id: 'locker-memo',
+      name: 'LOCKER MEMO',
+      emoji: '🔐',
+      genre: '鍵付きメモ',
+      desc: '日常メモ × AES-256暗号化ロッカー＆合言葉同期',
+      gradient: 'linear-gradient(135deg, #22d3ee, #a855f7)',
+      localUrl: '../LOCKER MEMO/index.html',
+      webUrl: 'https://bio-labo.github.io/LOCKER-MEMO/',
+      locked: false
     }
   ];
 
@@ -1695,6 +1706,80 @@
     return c.toDataURL('image/png');
   }
 
+  function createLockerMemoIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function drawPadlock(cx, cy, scale) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.72)'; ctx.shadowBlur = 36; ctx.shadowOffsetX = 4; ctx.shadowOffsetY = 18;
+      const shackleGrad = ctx.createLinearGradient(-115, -195, 115, -20);
+      shackleGrad.addColorStop(0.0, '#ffffff'); shackleGrad.addColorStop(0.5, '#cbd5e1'); shackleGrad.addColorStop(1.0, '#64748b');
+      ctx.beginPath(); ctx.moveTo(-92, -30); ctx.lineTo(-92, -110);
+      ctx.arc(0, -110, 92, Math.PI, 0, false); ctx.lineTo(92, -30);
+      ctx.strokeStyle = shackleGrad; ctx.lineWidth = 44; ctx.lineCap = 'round'; ctx.stroke();
+      const bodyGrad = ctx.createLinearGradient(-155, -45, 155, 225);
+      bodyGrad.addColorStop(0.0, '#fef08a'); bodyGrad.addColorStop(0.35, '#fbbf24');
+      bodyGrad.addColorStop(0.75, '#f59e0b'); bodyGrad.addColorStop(1.0, '#b45309');
+      ctx.beginPath(); ctx.roundRect(-155, -45, 310, 265, 52); ctx.fillStyle = bodyGrad; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.roundRect(-155, -45, 310, 265, 52);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)'; ctx.lineWidth = 7; ctx.stroke();
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(-155, -45, 310, 265, 52); ctx.clip();
+      const gloss = ctx.createLinearGradient(0, -45, 0, 80);
+      gloss.addColorStop(0.0, 'rgba(255, 255, 255, 0.35)'); gloss.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+      ctx.fillStyle = gloss; ctx.fillRect(-155, -45, 310, 125);
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(0, 66, 30, 0, Math.PI * 2); ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-16, 78); ctx.lineTo(16, 78); ctx.lineTo(24, 148); ctx.lineTo(-24, 148); ctx.closePath();
+      ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#080d18'); bgGrad.addColorStop(0.55, '#0f172a'); bgGrad.addColorStop(1.0, '#1e1b4b');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura1 = ctx.createRadialGradient(230, 230, 20, 230, 230, 480);
+    aura1.addColorStop(0.0, 'rgba(34, 211, 238, 0.28)'); aura1.addColorStop(1.0, 'rgba(34, 211, 238, 0.0)');
+    ctx.fillStyle = aura1; ctx.fillRect(0, 0, W, H);
+    const aura2 = ctx.createRadialGradient(790, 790, 20, 790, 790, 480);
+    aura2.addColorStop(0.0, 'rgba(168, 85, 247, 0.28)'); aura2.addColorStop(1.0, 'rgba(168, 85, 247, 0.0)');
+    ctx.fillStyle = aura2; ctx.fillRect(0, 0, W, H);
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.14)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.45);
+    const lx = 202, ly = 152, lw = 620, lh = 720;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.78)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 22;
+    ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 78); ctx.fillStyle = '#0f172a'; ctx.fill();
+    ctx.restore();
+    const doorGrad = ctx.createLinearGradient(lx, ly, lx + lw, ly + lh);
+    doorGrad.addColorStop(0.0, '#1e293b'); doorGrad.addColorStop(0.55, '#0f172a'); doorGrad.addColorStop(1.0, '#090d16');
+    ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 78); ctx.fillStyle = doorGrad; ctx.fill();
+    const borderGrad = ctx.createLinearGradient(lx, ly, lx + lw, ly + lh);
+    borderGrad.addColorStop(0.0, '#22d3ee'); borderGrad.addColorStop(0.5, '#3b82f6'); borderGrad.addColorStop(1.0, '#a855f7');
+    ctx.strokeStyle = borderGrad; ctx.lineWidth = 18; ctx.stroke();
+    ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)'; ctx.lineWidth = 18; ctx.lineCap = 'round';
+    [226, 266, 306].forEach(sy => {
+      ctx.beginPath(); ctx.moveTo(lx + 110, sy); ctx.lineTo(lx + lw - 110, sy); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.roundRect(lx + lw - 86, ly + 310, 26, 120, 13);
+    ctx.fillStyle = '#38bdf8'; ctx.fill();
+    drawPadlock(W / 2, 590, 0.94);
+    drawSparkle(ctx, 145, 165, 22, 'rgba(34, 211, 238, 0.9)');
+    drawSparkle(ctx, 880, 185, 24, 'rgba(250, 204, 21, 0.92)');
+    drawSparkle(ctx, 875, 865, 20, 'rgba(168, 85, 247, 0.9)');
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -1707,7 +1792,8 @@
     party: createPartyIconDataUrl,
     puzzle: createPuzzleIconDataUrl,
     mystery: createMysteryIconDataUrl,
-    'calc-one': createCalcOneIconDataUrl
+    'calc-one': createCalcOneIconDataUrl,
+    'locker-memo': createLockerMemoIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
