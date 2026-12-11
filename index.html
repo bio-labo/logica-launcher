@@ -620,6 +620,17 @@
       locked: false
     },
     {
+      id: 'cardgame',
+      name: 'カード・ロジカ',
+      emoji: '🃏',
+      genre: '戦略TCG',
+      desc: '全116種参戦 × ATP×シールド覚醒カードバトル',
+      gradient: 'linear-gradient(135deg, #2563eb, #7c3aed)',
+      localUrl: '../カード・ロジカ/index.html',
+      webUrl: 'https://bio-labo.github.io/card-logica/',
+      locked: false
+    },
+    {
       id: 'create',
       name: 'クリエイト・ロジカ',
       emoji: '🛠️',
@@ -1780,6 +1791,81 @@
     return c.toDataURL('image/png');
   }
 
+  function createCardGameIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function drawTcgCard(cx, cy, w, h, rotDeg, frameC1, frameC2, isMain) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(rotDeg * Math.PI / 180);
+      ctx.save();
+      ctx.shadowColor = 'rgba(15, 23, 42, 0.58)';
+      ctx.shadowBlur = isMain ? 42 : 28;
+      ctx.shadowOffsetX = 4;
+      ctx.shadowOffsetY = isMain ? 22 : 14;
+      ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 42);
+      ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.restore();
+      const frameGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      frameGrad.addColorStop(0.0, frameC1); frameGrad.addColorStop(1.0, frameC2);
+      ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 42);
+      ctx.fillStyle = frameGrad; ctx.fill();
+      const pad = isMain ? 24 : 20;
+      ctx.beginPath(); ctx.roundRect(-w / 2 + pad, -h / 2 + pad, w - pad * 2, h - pad * 2, 26);
+      const innerGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      innerGrad.addColorStop(0.0, '#1e293b'); innerGrad.addColorStop(1.0, '#0f172a');
+      ctx.fillStyle = innerGrad; ctx.fill();
+      if (isMain) {
+        const aw = w - pad * 2 - 28, ah = h * 0.48, ax = -aw / 2, ay = -h / 2 + pad + 18;
+        const artGrad = ctx.createLinearGradient(ax, ay, ax + aw, ay + ah);
+        artGrad.addColorStop(0.0, '#0ea5e9'); artGrad.addColorStop(0.5, '#6366f1'); artGrad.addColorStop(1.0, '#ec4899');
+        ctx.beginPath(); ctx.roundRect(ax, ay, aw, ah, 18); ctx.fillStyle = artGrad; ctx.fill();
+        ctx.save();
+        ctx.shadowColor = 'rgba(254, 240, 138, 0.85)'; ctx.shadowBlur = 24;
+        drawStar(ctx, 0, ay + ah / 2, 5, 76, 34, '#fef08a');
+        ctx.restore();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+        ctx.beginPath(); ctx.roundRect(-aw / 2, ay + ah + 28, aw * 0.65, 22, 11); ctx.fill();
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+        ctx.beginPath();
+        ctx.roundRect(-aw / 2, ay + ah + 66, aw, 18, 9);
+        ctx.roundRect(-aw / 2, ay + ah + 98, aw * 0.82, 18, 9);
+        ctx.fill();
+      }
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 42); ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(-w, -h * 0.1); ctx.lineTo(w * 0.3, -h); ctx.lineTo(w * 0.7, -h); ctx.lineTo(-w, h * 0.3); ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)'; ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.roundRect(-w / 2, -h / 2, w, h, 42);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)'; ctx.lineWidth = isMain ? 8 : 5; ctx.stroke();
+      ctx.restore();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#2563eb'); bgGrad.addColorStop(0.5, '#4f46e5'); bgGrad.addColorStop(1.0, '#7c3aed');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const aura = ctx.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, 460);
+    aura.addColorStop(0.0, 'rgba(56, 189, 248, 0.42)'); aura.addColorStop(0.6, 'rgba(250, 204, 21, 0.16)'); aura.addColorStop(1.0, 'rgba(124, 58, 237, 0.0)');
+    ctx.fillStyle = aura; ctx.fillRect(0, 0, W, H);
+    drawTcgCard(355, 535, 310, 440, -22, '#38bdf8', '#0284c7', false);
+    drawTcgCard(669, 535, 310, 440, 22,  '#f472b6', '#db2777', false);
+    drawTcgCard(512, 505, 360, 515, 0,   '#fef08a', '#d97706', true);
+    drawSparkle(ctx, 185, 210, 26, 'rgba(255, 255, 255, 0.92)');
+    drawSparkle(ctx, 840, 215, 28, 'rgba(254, 240, 138, 0.95)');
+    drawSparkle(ctx, 830, 825, 22, 'rgba(125, 211, 252, 0.9)');
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.22)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.44);
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -1792,6 +1878,7 @@
     party: createPartyIconDataUrl,
     puzzle: createPuzzleIconDataUrl,
     mystery: createMysteryIconDataUrl,
+    cardgame: createCardGameIconDataUrl,
     'calc-one': createCalcOneIconDataUrl,
     'locker-memo': createLockerMemoIconDataUrl
   };
