@@ -667,6 +667,17 @@
       localUrl: '../LOCKER MEMO/index.html',
       webUrl: 'https://bio-labo.github.io/LOCKER-MEMO/',
       locked: false
+    },
+    {
+      id: 'snap-kit',
+      name: 'SNAP KIT',
+      emoji: '⚡',
+      genre: '便利ツール',
+      desc: '画像加工・音声抽出・QR生成・ワンタップコピー',
+      gradient: 'linear-gradient(135deg, #0284c7, #10b981)',
+      localUrl: '../SNAP KIT/index.html',
+      webUrl: 'https://bio-labo.github.io/snap-kit/',
+      locked: false
     }
   ];
 
@@ -1866,6 +1877,96 @@
     return c.toDataURL('image/png');
   }
 
+  function createSnapKitIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function drawLightning(cx, cy, scale, fillStyle, strokeStyle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(scale, scale);
+      ctx.beginPath();
+      ctx.moveTo(48, -320);
+      ctx.lineTo(-195, 25);
+      ctx.lineTo(-18, 25);
+      ctx.lineTo(-68, 320);
+      ctx.lineTo(195, -45);
+      ctx.lineTo(16, -45);
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      if (strokeStyle) {
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineWidth = 14;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#0284c7'); bgGrad.addColorStop(0.5, '#0ea5e9'); bgGrad.addColorStop(1.0, '#10b981');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const m = 158, len = 105;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.lineWidth = 24; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    [
+      [[m, m + len], [m, m], [m + len, m]],
+      [[W - m - len, m], [W - m, m], [W - m, m + len]],
+      [[m, H - m - len], [m, H - m], [m + len, H - m]],
+      [[W - m - len, H - m], [W - m, H - m], [W - m, H - m - len]]
+    ].forEach(corner => {
+      ctx.beginPath();
+      ctx.moveTo(corner[0][0], corner[0][1]);
+      ctx.lineTo(corner[1][0], corner[1][1]);
+      ctx.lineTo(corner[2][0], corner[2][1]);
+      ctx.stroke();
+    });
+    ctx.restore();
+    const qx = 242, qy = 242, qs = 540;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.38)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 18;
+    ctx.beginPath(); ctx.roundRect(qx, qy, qs, qs, 76);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+    [
+      { x: qx + 68, y: qy + 68 },
+      { x: qx + qs - 68 - 144, y: qy + 68 },
+      { x: qx + 68, y: qy + qs - 68 - 144 }
+    ].forEach(f => {
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 22;
+      ctx.beginPath(); ctx.roundRect(f.x, f.y, 144, 144, 28); ctx.stroke();
+      ctx.fillStyle = '#0ea5e9';
+      ctx.beginPath(); ctx.roundRect(f.x + 38, f.y + 38, 68, 68, 16); ctx.fill();
+    });
+    [
+      [512, 340], [512, 412], [584, 512], [656, 512],
+      [728, 512], [512, 584], [512, 656], [512, 728],
+      [584, 656], [656, 584], [728, 656], [728, 728]
+    ].forEach(([dx, dy], i) => {
+      ctx.fillStyle = i % 3 === 0 ? '#10b981' : '#0f172a';
+      ctx.beginPath(); ctx.roundRect(dx - 24, dy - 24, 48, 48, 12); ctx.fill();
+    });
+    ctx.save();
+    ctx.translate(755, 755);
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.35)'; ctx.shadowBlur = 20; ctx.shadowOffsetY = 10;
+    ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.stroke();
+    ctx.shadowColor = 'transparent';
+    drawLightning(0, 0, 0.19, '#ffffff', null);
+    ctx.restore();
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.44);
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -1880,7 +1981,8 @@
     mystery: createMysteryIconDataUrl,
     cardgame: createCardGameIconDataUrl,
     'calc-one': createCalcOneIconDataUrl,
-    'locker-memo': createLockerMemoIconDataUrl
+    'locker-memo': createLockerMemoIconDataUrl,
+    'snap-kit': createSnapKitIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
