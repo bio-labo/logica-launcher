@@ -689,6 +689,17 @@
       localUrl: '../COLOR LAB/index.html',
       webUrl: 'https://bio-labo.github.io/color-lab/',
       locked: false
+    },
+    {
+      id: 'word-kit',
+      name: 'WORD KIT',
+      emoji: '📝',
+      genre: '文章ツール',
+      desc: '文章点検・表記ゆれ・スピーチ秒数ツール',
+      gradient: 'linear-gradient(135deg, #0ea5e9, #10b981)',
+      localUrl: '../WORD KIT/index.html',
+      webUrl: 'https://bio-labo.github.io/word-kit/',
+      locked: false
     }
   ];
 
@@ -2040,6 +2051,60 @@
     return c.toDataURL('image/png');
   }
 
+  function createWordKitIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#0ea5e9'); bgGrad.addColorStop(0.55, '#0d9488'); bgGrad.addColorStop(1.0, '#10b981');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const dx = 186, dy = 166, dw = 560, dh = 680;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.38)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20;
+    ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 68);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(dx, dy, dw, dh, 68); ctx.clip();
+    const headGrad = ctx.createLinearGradient(dx, dy, dx + dw, dy + 130);
+    headGrad.addColorStop(0.0, '#38bdf8'); headGrad.addColorStop(1.0, '#0284c7');
+    ctx.fillStyle = headGrad; ctx.fillRect(dx, dy, dw, 130);
+    ctx.restore();
+    [
+      { y: 375, w: 390, col: '#94a3b8' },
+      { y: 455, w: 330, col: '#0ea5e9' },
+      { y: 535, w: 410, col: '#94a3b8' },
+      { y: 615, w: 290, col: '#f59e0b' },
+      { y: 695, w: 240, col: '#94a3b8' }
+    ].forEach(l => {
+      ctx.beginPath(); ctx.roundRect(dx + 68, l.y - 14, l.w, 28, 14);
+      ctx.fillStyle = l.col; ctx.fill();
+    });
+    const bx = 718, by = 710;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.4)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 14;
+    const chkGrad = ctx.createLinearGradient(bx - 135, by - 135, bx + 135, by + 135);
+    chkGrad.addColorStop(0.0, '#34d399'); chkGrad.addColorStop(1.0, '#059669');
+    ctx.beginPath(); ctx.arc(bx, by, 138, 0, Math.PI * 2);
+    ctx.fillStyle = chkGrad; ctx.fill();
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 18; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath();
+    ctx.moveTo(bx - 56, by + 2); ctx.lineTo(bx - 14, by + 46); ctx.lineTo(bx + 62, by - 42);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 30; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+    drawSparkle(ctx, 845, 210, 26, 'rgba(255, 255, 255, 0.92)');
+    drawSparkle(ctx, 145, 760, 22, 'rgba(254, 240, 138, 0.92)');
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.44);
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -2056,7 +2121,8 @@
     'calc-one': createCalcOneIconDataUrl,
     'locker-memo': createLockerMemoIconDataUrl,
     'snap-kit': createSnapKitIconDataUrl,
-    'color-lab': createColorLabIconDataUrl
+    'color-lab': createColorLabIconDataUrl,
+    'word-kit': createWordKitIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
