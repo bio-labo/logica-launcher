@@ -700,6 +700,17 @@
       localUrl: '../WORD KIT/index.html',
       webUrl: 'https://bio-labo.github.io/word-kit/',
       locked: false
+    },
+    {
+      id: 'paste-kit',
+      name: 'PASTE KIT',
+      emoji: '▶️',
+      genre: 'HTMLビューアー',
+      desc: 'HTMLを貼るだけで表示＆遊べるビューアー',
+      gradient: 'linear-gradient(135deg, #10b981, #4f46e5)',
+      localUrl: '../PASTE KIT/index.html',
+      webUrl: 'https://bio-labo.github.io/paste-kit/',
+      locked: false
     }
   ];
 
@@ -2105,6 +2116,71 @@
     return c.toDataURL('image/png');
   }
 
+  function createPasteKitIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+    function drawPlayTriangle(cx, cy, r, fillStyle) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.42, -r * 0.62);
+      ctx.quadraticCurveTo(-r * 0.42, -r * 0.78, -r * 0.25, -r * 0.68);
+      ctx.lineTo(r * 0.72, -r * 0.12);
+      ctx.quadraticCurveTo(r * 0.88, 0, r * 0.72, r * 0.12);
+      ctx.lineTo(-r * 0.25, r * 0.68);
+      ctx.quadraticCurveTo(-r * 0.42, r * 0.78, -r * 0.42, r * 0.62);
+      ctx.closePath();
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0.0, '#10b981'); bgGrad.addColorStop(0.5, '#0ea5e9'); bgGrad.addColorStop(1.0, '#4f46e5');
+    ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    const wx = 162, wy = 192, ww = 700, wh = 640;
+    ctx.save();
+    ctx.shadowColor = 'rgba(15, 23, 42, 0.45)'; ctx.shadowBlur = 42; ctx.shadowOffsetY = 22;
+    ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 82);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(wx, wy, ww, wh, 82); ctx.clip();
+    const barGrad = ctx.createLinearGradient(wx, wy, wx + ww, wy + 130);
+    barGrad.addColorStop(0.0, '#0284c7'); barGrad.addColorStop(1.0, '#0d9488');
+    ctx.fillStyle = barGrad; ctx.fillRect(wx, wy, ww, 132);
+    ['#fb7185', '#fde047', '#34d399'].forEach((col, i) => {
+      ctx.beginPath(); ctx.arc(wx + 76 + i * 48, wy + 68, 18, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.font = '900 54px "Segoe UI", monospace';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillText('</>', wx + ww - 56, wy + 70);
+    ctx.restore();
+    const rx = W / 2, ry = wy + 385;
+    ctx.save();
+    ctx.shadowColor = 'rgba(217, 119, 6, 0.42)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 14;
+    const playCircle = ctx.createLinearGradient(rx - 150, ry - 150, rx + 150, ry + 150);
+    playCircle.addColorStop(0.0, '#fbbf24'); playCircle.addColorStop(1.0, '#d97706');
+    ctx.beginPath(); ctx.arc(rx, ry, 152, 0, Math.PI * 2);
+    ctx.fillStyle = playCircle; ctx.fill();
+    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 12; ctx.stroke();
+    ctx.restore();
+    drawPlayTriangle(rx + 8, ry, 92, '#ffffff');
+    drawSparkle(ctx, 130, 150, 22, 'rgba(255, 255, 255, 0.92)');
+    drawSparkle(ctx, 895, 865, 24, 'rgba(254, 240, 138, 0.92)');
+    const glossGrad = ctx.createLinearGradient(0, 0, 0, H * 0.44);
+    glossGrad.addColorStop(0.0, 'rgba(255, 255, 255, 0.20)'); glossGrad.addColorStop(1.0, 'rgba(255, 255, 255, 0.0)');
+    ctx.fillStyle = glossGrad; ctx.fillRect(0, 0, W, H * 0.44);
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -2122,7 +2198,8 @@
     'locker-memo': createLockerMemoIconDataUrl,
     'snap-kit': createSnapKitIconDataUrl,
     'color-lab': createColorLabIconDataUrl,
-    'word-kit': createWordKitIconDataUrl
+    'word-kit': createWordKitIconDataUrl,
+    'paste-kit': createPasteKitIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
