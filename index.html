@@ -496,6 +496,15 @@
     <div id="newGrid" class="games-grid"></div>
   </section>
 
+  <!-- 棚3: オリジナル・番外編ゲーム -->
+  <section class="shelf-section" aria-labelledby="shelfOriginalTitle">
+    <div class="shelf-head">
+      <h2 id="shelfOriginalTitle" class="shelf-title">🌴 オリジナル・番外編ゲーム</h2>
+      <span id="originalCount" class="shelf-count">0本</span>
+    </div>
+    <div id="originalGrid" class="games-grid"></div>
+  </section>
+
   <footer class="launcher-footer">
     LOGICA LAUNCHER · タップで別タブ起動
   </footer>
@@ -725,6 +734,21 @@
     }
   ];
 
+  const ORIGINAL_GAMES = [
+    {
+      id: 'isla',
+      name: 'アイラ (ISLA)',
+      emoji: '🌴',
+      genre: '無人島ライフ',
+      desc: 'のんびり釣り・採集・島開拓スローライフ',
+      gradient: 'linear-gradient(135deg, #22d3ee, #1d4ed8)',
+      localUrl: '../アイラ/index.html',
+      webUrl: 'https://bio-labo.github.io/isla/',
+      iconUrl: 'https://bio-labo.github.io/isla/きらめく南国島と珊瑚帆船.png',
+      locked: false
+    }
+  ];
+
   /* ============================================================================
      2. レンダリング & UI操作
   ============================================================================ */
@@ -777,9 +801,16 @@
     emblem.className = 'game-emblem';
     emblem.style.background = game.gradient;
 
-    const iconSrc = getOfficialGameIconUrl(game.id);
+    const iconSrc = game.iconUrl || getOfficialGameIconUrl(game.id);
     if (iconSrc) {
       const img = document.createElement('img');
+      if (game.iconUrl) {
+        const fallbackSrc = getOfficialGameIconUrl(game.id);
+        img.onerror = function() {
+          this.onerror = null;
+          if (fallbackSrc) this.src = fallbackSrc;
+        };
+      }
       img.src = iconSrc;
       img.alt = game.name + ' アイコン';
       emblem.appendChild(img);
@@ -873,6 +904,7 @@
   function renderAllShelves() {
     renderShelf('logicaGrid', 'logicaCount', LOGICA_GAMES, false);
     renderShelf('newGrid', 'newCount', NEW_GAMES, true);
+    renderShelf('originalGrid', 'originalCount', ORIGINAL_GAMES, false);
   }
 
   /* ============================================================================
@@ -2329,6 +2361,79 @@
     return c.toDataURL('image/png');
   }
 
+  /* 🌴 アイラ (ISLA) アイコン生成（南国島＋ヨット フォールバック） */
+  function createIslaIconDataUrl() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.scale(0.5, 0.5);
+    const W = 1024, H = 1024, R = 224;
+
+    ctx.save();
+    clipRoundedIcon(ctx, W, H, R);
+
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0.0, '#22d3ee');
+    bg.addColorStop(0.5, '#0ea5e9');
+    bg.addColorStop(1.0, '#1d4ed8');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 海プレート
+    ctx.beginPath();
+    ctx.ellipse(512, 700, 390, 150, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#06b6d4';
+    ctx.fill();
+    ctx.lineWidth = 14;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.stroke();
+
+    // 砂浜
+    ctx.beginPath();
+    ctx.ellipse(350, 665, 220, 105, -0.05, 0, Math.PI * 2);
+    ctx.fillStyle = '#fde68a';
+    ctx.fill();
+
+    // ヤシの木の幹
+    ctx.beginPath();
+    ctx.moveTo(315, 625);
+    ctx.quadraticCurveTo(325, 470, 415, 360);
+    ctx.lineWidth = 52;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#b45309';
+    ctx.stroke();
+
+    // ヤシの葉
+    [[-120, -30], [-70, -110], [40, -105], [130, -35], [75, 45]].forEach(([dx, dy]) => {
+      ctx.beginPath();
+      ctx.ellipse(420 + dx * 0.65, 345 + dy * 0.65, 115, 42, Math.atan2(dy, dx), 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e';
+      ctx.fill();
+    });
+
+    // 赤白ヨット
+    ctx.beginPath();
+    ctx.ellipse(700, 610, 115, 48, 0, 0, Math.PI);
+    ctx.fillStyle = '#ef4444';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(695, 585);
+    ctx.lineTo(695, 395);
+    ctx.lineWidth = 16;
+    ctx.strokeStyle = '#f59e0b';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(704, 405);
+    ctx.lineTo(800, 565);
+    ctx.lineTo(704, 565);
+    ctx.closePath();
+    ctx.fillStyle = '#fef3c7';
+    ctx.fill();
+
+    ctx.restore();
+    return c.toDataURL('image/png');
+  }
+
   const cachedGameIcons = {};
   const GAME_ICON_BUILDERS = {
     bio: createBioIconDataUrl,
@@ -2348,7 +2453,8 @@
     'color-lab': createColorLabIconDataUrl,
     'word-kit': createWordKitIconDataUrl,
     'paste-kit': createPasteKitIconDataUrl,
-    'cut-kit': createCutKitIconDataUrl
+    'cut-kit': createCutKitIconDataUrl,
+    isla: createIslaIconDataUrl
   };
 
   function getOfficialGameIconUrl(id) {
